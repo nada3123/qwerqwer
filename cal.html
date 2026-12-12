@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PREMIERES · 영화 개봉 일정 캘린더</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Noto+Serif+KR:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#08070a; --panel:#14121a; --ink:#0c0b10;
+    --gold:#d4af37; --gold-light:#f3dc8b; --gold-dark:#8a6d1e;
+    --red:#7a0f16; --crimson:#b3202b; --ivory:#f1e8d0;
+    --text:#ece6d6; --muted:#9a927f; --pink:#ff8fb1;
+    --gold-grad:linear-gradient(135deg,#8a6d1e 0%,#f3dc8b 35%,#d4af37 55%,#fff3c4 70%,#a8842a 100%);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;min-height:100vh;padding-top:54px;color:var(--text);
+    font-family:'Noto Serif KR','Malgun Gothic',serif;font-weight:300;line-height:1.6;
+    background:
+      radial-gradient(ellipse at 50% -8%,rgba(243,220,139,.20),transparent 55%),
+      radial-gradient(ellipse at 50% 115%,rgba(122,15,22,.5),transparent 60%),
+      var(--black) fixed;
+  }
+
+  /* ── 영화 페이지(GOLDEN REEL)와 공통인 상단 메뉴 ── */
+  nav.site{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;
+    padding:14px 6vw;background:rgba(8,7,10,.94);border-bottom:1px solid rgba(212,175,55,.35);
+    font-family:'Cinzel',serif;letter-spacing:.25em;font-size:.78rem}
+  nav.site .brand{color:var(--gold)}
+  nav.site ul{list-style:none;display:flex;gap:28px;margin:0;padding:0}
+  nav.site a{color:var(--text);text-decoration:none;transition:color .3s}
+  nav.site a:hover,nav.site a.on{color:var(--gold)}
+
+  /* ── 시상식 히어로: 스포트라이트 + 금색 제목 ── */
+  header{position:relative;overflow:hidden;padding:44px 16px 30px;text-align:center;background:var(--black)}
+  .spot{position:absolute;top:-30%;width:34vw;height:170%;background:linear-gradient(180deg,rgba(255,240,190,.16),transparent 70%);
+    filter:blur(6px);pointer-events:none;clip-path:polygon(45% 0,55% 0,100% 100%,0 100%)}
+  .spot.left{left:6%;transform-origin:top center;animation:sway 9s ease-in-out infinite}
+  .spot.right{right:6%;transform-origin:top center;animation:sway 9s ease-in-out infinite reverse}
+  @keyframes sway{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-10deg)}}
+  header .eyebrow{position:relative;font-family:'Cinzel',serif;letter-spacing:.5em;font-size:.8rem;color:var(--gold)}
+  header h1{position:relative;margin:10px 0 0;font-family:'Cinzel','Noto Serif KR',serif;font-weight:700;font-size:2.4rem;letter-spacing:.08em;
+    background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  header p{position:relative;margin:8px 0 0;font-size:.9rem;color:var(--muted)}
+  .deco{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;margin:16px auto 0}
+  .deco::before,.deco::after{content:"";height:1px;width:110px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+  .deco i{width:8px;height:8px;background:var(--gold);transform:rotate(45deg)}
+  .carpet{height:14px;background:linear-gradient(90deg,#7a0f16,#a3161f,#7a0f16);border-top:2px solid var(--gold-dark);border-bottom:2px solid var(--gold-dark)}
+
+  main{max-width:980px;margin:0 auto;padding:18px 16px 50px}
+  .glass{background:var(--panel);border:1px solid var(--gold);border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+
+  .next{padding:18px 22px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+        background:linear-gradient(135deg,#1b1610,#0c0b0f);border:1px solid var(--gold);border-radius:12px;box-shadow:0 0 30px rgba(212,175,55,.12)}
+  .next small{color:var(--muted);letter-spacing:.08em}
+  .next h2{margin:4px 0;font-size:1.3rem;font-weight:700}
+  .dday{font-family:'Cinzel',serif;font-size:2.6rem;font-weight:700;background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .chip{border:1px solid var(--gold);color:var(--text);background:var(--panel);border-radius:999px;padding:7px 16px;font-weight:500;cursor:pointer;font-size:.88rem;opacity:.7;transition:.15s;font-family:inherit}
+  .chip.on{background:var(--c);color:var(--t,#fff);opacity:1;border-color:var(--c)}
+
+  .nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;padding:8px 12px;background:var(--panel);border:1px solid var(--gold);border-radius:12px}
+  .nav h3{margin:0;font-family:'Cinzel','Noto Serif KR',serif;font-size:1.25rem;color:var(--gold)}
+  .nav button{border:1px solid var(--gold);background:transparent;color:var(--text);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:.9rem;font-family:inherit}
+  .nav button:hover{background:rgba(212,175,55,.2)}
+
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:rgba(212,175,55,.3);border-radius:12px;overflow:hidden;border:1px solid var(--gold);box-shadow:0 4px 14px rgba(0,0,0,.4)}
+  .dow{background:var(--black);color:var(--gold);text-align:center;padding:8px 0;font-size:.8rem;font-weight:500;font-family:'Cinzel','Noto Serif KR',serif}
+  .cell{background:var(--panel);min-height:96px;padding:5px;font-size:.75rem;cursor:pointer}
+  .cell.other{background:var(--ink);color:rgba(255,255,255,.3)}
+  .cell .d{font-weight:600;font-size:.8rem;cursor:pointer}
+  .cell .d:hover{text-decoration:underline;text-underline-offset:3px}
+  /* 할 일 메모 배지: 📝 완료/전체 (모두 끝나면 금색으로 채움). 누르면 memo.html 로 이동 */
+  .tb{float:right;margin-left:4px;padding:1px 7px;border:1px solid var(--gold);border-radius:999px;
+      font-size:.66rem;font-weight:600;line-height:1.4;color:var(--gold);background:rgba(212,175,55,.12);text-decoration:none}
+  .tb:hover{background:rgba(212,175,55,.3)}
+  .tb.all{background:var(--gold);color:var(--black)}
+  .cell.today .d{background:var(--gold);color:var(--black);border-radius:50%;display:inline-block;width:22px;height:22px;text-align:center;line-height:22px}
+  .cell.red .d{color:var(--pink)}
+  .cell.red.other .d{color:#a0627a}
+  .hn{margin-left:4px;font-size:.66rem;color:var(--pink)}
+  .m{display:block;margin-top:3px;padding:4px 6px;border-radius:6px;color:var(--t,#fff);background:var(--c);line-height:1.25;font-size:.72rem;font-weight:500;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+  .m.tent{background:repeating-linear-gradient(135deg,var(--c),var(--c) 6px,rgba(255,255,255,.22) 6px,rgba(255,255,255,.22) 12px)}
+
+  .legend{margin:12px 0;padding:10px 14px;background:var(--panel);border:1px solid var(--gold);border-radius:12px;color:var(--muted);font-size:.78rem;line-height:1.7}
+
+  .list{margin-top:14px;padding:6px 18px}
+  .row{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid rgba(212,175,55,.15);font-size:.92rem}
+  .row:last-child{border:none}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+  .row .dt{width:56px;color:var(--muted);flex:none}
+  .row .note{color:var(--muted);font-size:.75rem;margin-left:6px}
+  .exph{margin:12px 0 4px;color:var(--gold);font-size:1rem;font-family:'Cinzel','Noto Serif KR',serif}
+  .row .cat{margin-left:auto;color:var(--muted);font-size:.8rem}
+  .row .amt{width:96px;text-align:right;font-weight:600;flex:none}
+  .row.sum{font-weight:700;color:var(--gold)}
+  .row.sum .amt{margin-left:auto}
+  .addf{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+  .addf input{padding:9px 10px;border-radius:8px;border:1px solid var(--gold);background:var(--ink);color:#fff;font:inherit;font-size:.9rem;color-scheme:dark}
+  .addf input[type=text]{flex:1;min-width:180px}
+  .addf button{padding:9px 20px;border-radius:8px;border:none;background:var(--gold-grad);color:var(--black);font-weight:700;cursor:pointer;font-size:.9rem;font-family:inherit}
+  .hint{margin:4px 0 10px;color:var(--muted);font-size:.75rem}
+  .del{margin-left:8px;border:none;background:transparent;color:var(--pink);cursor:pointer;font-size:.85rem}
+
+  @media(max-width:600px){
+    nav.site{padding:12px 4vw;letter-spacing:.12em;font-size:.68rem}
+    nav.site ul{gap:14px}
+    header{padding:30px 12px 22px}
+    header h1{font-size:1.5rem}
+    .cell{min-height:72px;font-size:.65rem;padding:3px}
+    .m{font-size:.62rem;padding:2px 3px}
+    .dday{font-size:1.8rem}
+  }
+</style>
+</head>
+<body>
+
+<nav class="site">
+  <div class="brand">GOLDEN REEL 2026</div>
+  <ul>
+    <li><a href="index.html">RANKING</a></li>
+    <li><a href="cal.html" class="on">PREMIERES</a></li>
+    <li><a href="memo.html">MEMO</a></li>
+  </ul>
+</nav>
+
+<header>
+  <div class="spot left"></div>
+  <div class="spot right"></div>
+  <div class="eyebrow">ROAD TO THE OSCARS · 2027</div>
+  <h1>PREMIERE CALENDAR</h1>
+  <div class="deco"><i></i></div>
+  <p>한국·북미 개봉 일정 &nbsp;·&nbsp; 아카데미 시상식 시즌</p>
+</header>
+<div class="carpet"></div>
+
+<main>
+  <section class="next" id="next"></section>
+  <div class="filters" id="filters"></div>
+  <div class="nav">
+    <button id="prev">◀ 이전</button>
+    <h3 id="title"></h3>
+    <div><button id="today">오늘</button> <button id="nextM">다음 ▶</button></div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="legend">
+    <span style="color:var(--pink)">분홍 날짜</span> = 일요일·공휴일 &nbsp;|&nbsp; 🎬 한국 개봉 &nbsp; 🎞️ 북미 개봉 &nbsp; 🏆 시상식 &nbsp; 📌 내 일정 &nbsp;|&nbsp; 줄무늬 = 출처마다 날짜가 다르거나 변경될 수 있는 작품<br>
+    한국 개봉은 한국 날짜, 북미 개봉은 미국 현지 날짜 기준입니다. 한국 개봉일이 아직 안 나온 작품은 북미 일정으로 넣었어요.<br>
+    📝 날짜 숫자나 📝 배지를 누르면 그날의 할 일 메모로 이동합니다. (칸의 다른 곳을 누르면 아래 "내 일정 추가"에 날짜가 입력돼요.)
+  </p>
+
+  <section class="list glass" id="myform">
+    <h4 class="exph">✏️ 내 일정 추가</h4>
+    <form id="addForm" class="addf">
+      <input type="date" id="myDate" required>
+      <input type="text" id="myTitle" placeholder="일정 내용 (예: 친구와 어벤져스 보기)" maxlength="40" required>
+      <button type="submit">추가</button>
+    </form>
+    <p class="hint">달력의 날짜 칸을 누르면 날짜가 자동으로 입력돼요. 내 일정은 이 브라우저에만 저장됩니다.</p>
+  </section>
+  <section class="list glass" id="list" style="margin-top:14px"></section>
+  <section class="list glass" id="exp" style="margin-top:14px"></section>
+</main>
+
+<script>
+/* ===== 개봉·시상식 일정: 여기만 고치면 됩니다 =====
+   date: "YYYY-MM-DD"   comp: kr(한국 개봉) | us(북미 개봉) | award(시상식)
+   title: 제목          confirmed: false면 줄무늬(날짜가 바뀔 수 있음)
+   note: 목록에 작게 붙는 메모(선택)
+   출처: 한국 개봉 = 배급사 발표 보도(2026.11) / 북미 개봉 = Box Office Mojo·The Numbers 등 / 시상식 = 아카데미 공식 발표 */
+const COMPS = {
+  kr:   {name:"🎬 한국 개봉", color:"#d4af37", text:"#08070a", icon:"🎬"},
+  us:   {name:"🎞️ 북미 개봉", color:"#b3202b",                icon:"🎞️"},
+  award:{name:"🏆 시상식",    color:"#f1e8d0", text:"#08070a", icon:"🏆"}
+};
+const DATA = [
+  /* ── 2026년 12월 (한국 개봉) ── */
+  {date:"2026-12-02", comp:"kr", title:"베헤모스!",                        confirmed:true},
+  {date:"2026-12-03", comp:"kr", title:"극장판 짱구는 못말려: 기기괴괴! 나의 요괴 바캉스", confirmed:true},
+  {date:"2026-12-16", comp:"kr", title:"어벤져스: 둠스데이",               confirmed:true, note:"북미는 12/18"},
+  {date:"2026-12-16", comp:"kr", title:"듄: 파트 3",                       confirmed:true, note:"한국이 전 세계 최초 개봉"},
+  /* ── 2026년 12월 (북미 개봉) ── */
+  {date:"2026-12-04", comp:"us", title:"Violent Night 2",                  confirmed:true},
+  {date:"2026-12-23", comp:"us", title:"앵그리버드 무비 3",                confirmed:true},
+  {date:"2026-12-25", comp:"us", title:"쥬만지 3",                         confirmed:false, note:"12/11에서 변경된 일정"},
+  {date:"2026-12-25", comp:"us", title:"Werwulf",                          confirmed:false},
+  /* ── 2027년 (북미 개봉) ── */
+  {date:"2027-01-15", comp:"us", title:"비키퍼 2",                         confirmed:false},
+  {date:"2027-02-12", comp:"us", title:"나니아 연대기: 마법사의 조카",     confirmed:true, note:"극장 개봉 후 넷플릭스 공개"},
+  {date:"2027-03-05", comp:"us", title:"가토 (디즈니)",                    confirmed:false},
+  {date:"2027-03-05", comp:"us", title:"토머스 크라운 어페어",             confirmed:false},
+  {date:"2027-03-19", comp:"us", title:"소닉 더 헤지혹 4",                 confirmed:true},
+  {date:"2027-03-26", comp:"us", title:"고질라 x 콩: 슈퍼노바",            confirmed:false},
+  {date:"2027-04-30", comp:"us", title:"젤다의 전설",                      confirmed:false, note:"출처에 따라 5/7"},
+  {date:"2027-05-28", comp:"us", title:"스타워즈: 스타파이터",             confirmed:true},
+  {date:"2027-06-18", comp:"us", title:"스파이더맨: 비욘드 더 스파이더버스", confirmed:true},
+  {date:"2027-06-30", comp:"us", title:"슈렉 5",                           confirmed:false, note:"출처에 따라 7/1"},
+  {date:"2027-07-09", comp:"us", title:"맨 오브 투모로우",                 confirmed:false},
+  {date:"2027-07-23", comp:"us", title:"마인크래프트 무비 2",              confirmed:false},
+  {date:"2027-07-30", comp:"us", title:"콰이어트 플레이스 파트 3",         confirmed:false},
+  {date:"2027-08-06", comp:"us", title:"블루이 더 무비",                   confirmed:false, note:"출처에 따라 8/4"},
+  {date:"2027-09-03", comp:"us", title:"심슨 가족 더 무비 2",              confirmed:false},
+  {date:"2027-09-10", comp:"us", title:"컨저링: 퍼스트 커뮤니언",          confirmed:false},
+  {date:"2027-09-17", comp:"us", title:"닌자 거북이: 뮤턴트 마하 2",       confirmed:false},
+  {date:"2027-11-24", comp:"us", title:"겨울왕국 3",                       confirmed:true, note:"출처에 따라 11/25"},
+  {date:"2027-12-17", comp:"us", title:"반지의 제왕: 골룸을 찾아서",       confirmed:false},
+  {date:"2027-12-17", comp:"us", title:"어벤져스: 시크릿 워즈",            confirmed:false, note:"제작 일정 변동 보도 있음"},
+  /* ── 제99회 아카데미 시상식 시즌 (아카데미 공식 발표, 변경 가능) ── */
+  {date:"2027-01-21", comp:"award", title:"아카데미 후보 발표",            confirmed:true, note:"북미 현지 날짜"},
+  {date:"2027-03-15", comp:"award", title:"제99회 아카데미 시상식",        confirmed:true, note:"한국시간 3/15 오전 · 현지 3/14"}
+];
+/* ============================================ */
+
+/* ===== 한국 공휴일 (2026-12 ~ 2027) =====
+   2027년은 월력요항(2026.6.29 발표) 기준. 부처님오신날(5/13)은 계산값이라 공식 자료로 재확인 필요 */
+const HOLIDAYS = {
+  "2026-12-25":"성탄절",
+  "2027-01-01":"신정",
+  "2027-02-06":"설 연휴","2027-02-07":"설날","2027-02-08":"설 연휴","2027-02-09":"설 대체",
+  "2027-03-01":"삼일절",
+  "2027-05-01":"노동절","2027-05-03":"노동절 대체",
+  "2027-05-05":"어린이날",
+  "2027-05-13":"부처님오신날",
+  "2027-06-06":"현충일",
+  "2027-07-17":"제헌절","2027-07-19":"제헌절 대체",
+  "2027-08-15":"광복절","2027-08-16":"광복절 대체",
+  "2027-09-14":"추석 연휴","2027-09-15":"추석","2027-09-16":"추석 연휴",
+  "2027-10-03":"개천절","2027-10-04":"개천절 대체",
+  "2027-10-09":"한글날","2027-10-11":"한글날 대체",
+  "2027-12-25":"성탄절","2027-12-27":"성탄절 대체"
+};
+
+/* ===== 지출 내역: 입력/지출내역.csv 내용 + 영화 관련 예시 ===== */
+const EXPENSES = [
+  {date:"2026-11-02", item:"학식",       cat:"식비", amount:5500},
+  {date:"2026-11-03", item:"교재",       cat:"학습", amount:18000},
+  {date:"2026-11-04", item:"버스",       cat:"교통", amount:1500},
+  {date:"2026-11-05", item:"카페",       cat:"식비", amount:4800},
+  {date:"2026-11-06", item:"USB 메모리", cat:"학습", amount:12000},
+  /* ↓ 예시 데이터(실제 지출 아님): 지우거나 본인 내역으로 바꾸세요 */
+  {date:"2026-11-10", item:"영화 티켓(예시)",   cat:"티켓", amount:14000},
+  {date:"2026-11-15", item:"영화 포스터(예시)", cat:"굿즈", amount:12000},
+  {date:"2026-12-02", item:"OTT 구독(예시)",    cat:"구독", amount:14900},
+  {date:"2026-12-05", item:"팝콘 세트(예시)",   cat:"간식", amount:9500},
+  {date:"2026-12-08", item:"IMAX 티켓(예시)",   cat:"티켓", amount:19000}
+];
+const EXP_COLOR = "#2fa88a";
+const MY_COLOR = "#e9e9f2";
+
+const $ = id => document.getElementById(id);
+const won = n => n.toLocaleString("ko-KR") + "원";
+const pad = n => String(n).padStart(2,"0");
+const key = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const esc = s => String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const active = new Set([...Object.keys(COMPS), "exp", "my"]);   // "exp"=지출, "my"=내 일정
+
+/* 오늘 날짜는 기기 시간대와 상관없이 한국시간 기준 */
+const kst = new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Seoul"}));
+const now = new Date(kst.getFullYear(), kst.getMonth(), kst.getDate());
+let view = new Date(now.getFullYear(), now.getMonth(), 1);
+
+const label = m => `${COMPS[m.comp].icon} ${m.title}`;
+const visible = () => DATA.filter(m=>active.has(m.comp)).sort((a,b)=>a.date.localeCompare(b.date));
+
+/* 내 일정: 브라우저(localStorage)에 저장 */
+let myEvents = [];
+try{ myEvents = JSON.parse(localStorage.getItem("myEvents")||"[]"); }catch(e){}
+const saveMy = ()=>{ try{ localStorage.setItem("myEvents", JSON.stringify(myEvents)); }catch(e){} };
+
+function renderFilters(){
+  $("filters").innerHTML = "";
+  const all = Object.entries(COMPS).map(([k,c])=>[k,c.name,c.color,c.text])
+    .concat([["my","📌 내 일정",MY_COLOR,"#08070a"],["exp","💰 지출",EXP_COLOR,"#fff"]]);
+  for(const [k,name,color,text] of all){
+    const b = document.createElement("button");
+    b.className = "chip" + (active.has(k)?" on":"");
+    b.style.setProperty("--c", color);
+    if(text) b.style.setProperty("--t", text);
+    b.textContent = name;
+    b.onclick = ()=>{ active.has(k)?active.delete(k):active.add(k); render(); };
+    $("filters").appendChild(b);
+  }
+}
+
+function renderNext(){
+  const n = visible().find(m=>new Date(m.date+"T00:00:00") >= now);
+  if(!n){ $("next").innerHTML = "<div>예정된 일정이 없습니다.</div>"; return; }
+  const diff = Math.round((new Date(n.date+"T00:00:00")-now)/864e5);
+  $("next").innerHTML = `<div><small>NEXT PREMIERE · ${COMPS[n.comp].name}${n.confirmed?"":" · 변경 가능"}</small>
+    <h2>${esc(n.title)}</h2><small>${n.date.replace(/-/g,".")}${n.note?" · "+esc(n.note):""}</small></div>
+    <div class="dday">${diff===0?"D-DAY":"D-"+diff}</div>`;
+}
+
+/* memo.html 과 같은 localStorage 키(memo:YYYY-MM-DD)에서 그날 할 일 개수를 읽는다 */
+function memoCount(k){
+  try{
+    const v = JSON.parse(localStorage.getItem("memo:"+k));
+    if(Array.isArray(v) && v.length) return {done:v.filter(x=>x && x.done).length, total:v.length};
+  }catch(e){}
+  return null;
+}
+
+function renderGrid(){
+  $("title").textContent = `${view.getFullYear()}년 ${view.getMonth()+1}월`;
+  const g = $("grid"); g.innerHTML = "";
+  "일월화수목금토".split("").forEach(d=>{ const e=document.createElement("div"); e.className="dow"; e.textContent=d; g.appendChild(e); });
+  const start = new Date(view); start.setDate(1 - view.getDay());
+  const byDate = {};
+  visible().forEach(m=>(byDate[m.date] ||= []).push(m));
+  for(let i=0;i<42;i++){
+    const d = new Date(start); d.setDate(start.getDate()+i);
+    const c = document.createElement("div");
+    c.className = "cell" + (d.getMonth()!==view.getMonth()?" other":"") + (d.getTime()===now.getTime()?" today":"");
+    const hol = HOLIDAYS[key(d)];
+    if(hol || d.getDay()===0) c.classList.add("red");
+    c.innerHTML = `<span class="d">${d.getDate()}</span>` + (hol ? `<span class="hn">${hol}</span>` : "");
+    (byDate[key(d)]||[]).forEach(m=>{
+      const b = document.createElement("div");
+      b.className = "m" + (m.confirmed?"":" tent");
+      b.style.setProperty("--c", COMPS[m.comp].color);
+      if(COMPS[m.comp].text) b.style.setProperty("--t", COMPS[m.comp].text);
+      b.textContent = label(m);
+      c.appendChild(b);
+    });
+    if(active.has("my")) myEvents.filter(e=>e.date===key(d)).forEach(e=>{
+      const b = document.createElement("div");
+      b.className = "m";
+      b.style.setProperty("--c", MY_COLOR);
+      b.style.setProperty("--t", "#08070a");
+      b.textContent = `📌 ${e.title}`;
+      c.appendChild(b);
+    });
+    /* 날짜 숫자 → 그날의 할 일 메모 (예: memo.html?date=2026-12-11) */
+    const dk = key(d);
+    const dEl = c.querySelector(".d");
+    dEl.title = "그날의 할 일 메모 열기";
+    dEl.onclick = ev=>{ ev.stopPropagation(); location.href = `memo.html?date=${dk}`; };
+    const mc = memoCount(dk);
+    if(mc){
+      const tb = document.createElement("a");
+      tb.className = "tb" + (mc.done===mc.total ? " all" : "");
+      tb.href = `memo.html?date=${dk}`;
+      tb.textContent = `📝 ${mc.done}/${mc.total}`;
+      tb.title = `할 일 완료 ${mc.done} · 전체 ${mc.total}`;
+      tb.onclick = ev=>ev.stopPropagation();
+      c.prepend(tb);
+    }
+    c.onclick = ()=>{ $("myDate").value = key(d); $("myTitle").focus(); };   // 날짜 칸 클릭 → 폼에 날짜 입력
+    g.appendChild(c);
+  }
+}
+
+function renderList(){
+  const ym = `${view.getFullYear()}-${pad(view.getMonth()+1)}`;   // 보고 있는 달만
+  const row = (date,color,text) => ({date, html:`
+    <div class="row" style="--c:${color}">
+      <span class="dot"></span>
+      <span class="dt">${date.slice(5).replace("-","/")}</span>
+      <span>${text}</span>
+    </div>`});
+  const rows = visible().filter(m=>m.date.startsWith(ym)).map(m=>
+    row(m.date, COMPS[m.comp].color, `${esc(label(m))}${m.note?`<span class="note">${esc(m.note)}</span>`:""}`));
+  if(active.has("my")) myEvents.filter(e=>e.date.startsWith(ym)).forEach(e=>
+    rows.push(row(e.date, MY_COLOR, `📌 ${esc(e.title)}<button class="del" data-id="${e.id}" title="삭제">✕</button>`)));
+  rows.sort((a,b)=>a.date.localeCompare(b.date));
+  $("list").innerHTML = rows.map(r=>r.html).join("") || "<p>이번 달에는 표시할 일정이 없습니다.</p>";
+  renderExpenses(ym);
+}
+
+/* 지출은 달력 칸에 넣지 않고, 하단에 항목만 따로 보여줍니다 */
+function renderExpenses(ym){
+  const box = $("exp");
+  if(!active.has("exp")){ box.style.display = "none"; return; }
+  box.style.display = "";
+  const items = EXPENSES.filter(x=>x.date.startsWith(ym)).sort((a,b)=>a.date.localeCompare(b.date));
+  const total = items.reduce((s,x)=>s+x.amount, 0);
+  const m = Number(ym.slice(5));
+  box.innerHTML = `<h4 class="exph">💰 ${m}월 지출 내역</h4>` + (items.length
+    ? items.map(x=>`<div class="row"><span class="dt">${x.date.slice(5).replace("-","/")}</span>
+        <span>${x.item}</span><span class="cat">${x.cat}</span><span class="amt">${won(x.amount)}</span></div>`).join("")
+      + `<div class="row sum"><span class="dt"></span><span>합계</span><span class="amt">${won(total)}</span></div>`
+    : "<p>이번 달 지출 내역이 없습니다.</p>");
+}
+
+function render(){ renderFilters(); renderNext(); renderGrid(); renderList(); }
+$("prev").onclick = ()=>{ view.setMonth(view.getMonth()-1); renderGrid(); renderList(); };
+$("nextM").onclick = ()=>{ view.setMonth(view.getMonth()+1); renderGrid(); renderList(); };
+$("today").onclick = ()=>{ view = new Date(now.getFullYear(), now.getMonth(), 1); renderGrid(); renderList(); };
+
+/* 내 일정 추가 / 삭제 */
+$("myDate").value = key(now);
+$("addForm").onsubmit = ev=>{
+  ev.preventDefault();
+  const title = $("myTitle").value.trim(), date = $("myDate").value;
+  if(!title || !date) return;
+  myEvents.push({id: Date.now().toString(36)+Math.random().toString(36).slice(2,6), date, title});
+  saveMy();
+  $("myTitle").value = "";
+  active.add("my");
+  view = new Date(Number(date.slice(0,4)), Number(date.slice(5,7))-1, 1);   // 추가한 달로 이동
+  render();
+};
+$("list").addEventListener("click", ev=>{
+  const b = ev.target.closest(".del"); if(!b) return;
+  const e = myEvents.find(x=>x.id===b.dataset.id);
+  if(e && confirm(`"${e.title}" 일정을 삭제할까요?`)){
+    myEvents = myEvents.filter(x=>x.id!==e.id); saveMy(); render();
+  }
+});
+render();
+/* 메모 페이지에서 돌아오거나 다른 탭에서 메모가 바뀌면 배지를 다시 그린다 */
+window.addEventListener("pageshow", e=>{ if(e.persisted) renderGrid(); });
+window.addEventListener("storage", e=>{ if(e.key && e.key.startsWith("memo:")) renderGrid(); });
+</script>
+</body>
+</html>

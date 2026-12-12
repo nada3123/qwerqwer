@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 월드와이드 박스오피스 TOP 10</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Noto+Serif+KR:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #08070a;
+    --ink: #121016;
+    --gold: #d4af37;
+    --gold-light: #f3dc8b;
+    --gold-dark: #8a6d1e;
+    --red: #7a0f16;
+    --text: #ece6d6;
+    --muted: #9a927f;
+    --gold-grad: linear-gradient(135deg, #8a6d1e 0%, #f3dc8b 35%, #d4af37 55%, #fff3c4 70%, #a8842a 100%);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Noto Serif KR', 'Cormorant Garamond', serif;
+    font-weight: 300;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ---------- 공통 ---------- */
+  .gold-text {
+    background: var(--gold-grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .deco-line {
+    display: flex; align-items: center; justify-content: center; gap: 14px;
+    color: var(--gold); margin: 22px auto;
+  }
+  .deco-line::before, .deco-line::after {
+    content: ""; height: 1px; width: 120px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .diamond { width: 9px; height: 9px; background: var(--gold); transform: rotate(45deg); }
+
+  /* ---------- 상단 내비 ---------- */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 18px 6vw;
+    font-family: 'Cinzel', serif; letter-spacing: .25em; font-size: .78rem;
+    transition: background .4s, padding .4s;
+  }
+  nav.scrolled { background: rgba(8,7,10,.92); padding: 12px 6vw; border-bottom: 1px solid rgba(212,175,55,.25); }
+  nav .brand { color: var(--gold); }
+  nav ul { list-style: none; display: flex; gap: 28px; }
+  nav a { color: var(--text); text-decoration: none; transition: color .3s; }
+  nav a:hover { color: var(--gold); }
+  @media (max-width: 520px) { nav { letter-spacing: .12em; } nav ul { gap: 14px; } }   /* 좁은 화면에서 메뉴가 겹치지 않게 */
+
+  /* ---------- 히어로 ---------- */
+  .hero {
+    position: relative; min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; padding: 120px 20px 80px; overflow: hidden;
+    background:
+      radial-gradient(ellipse at 50% -10%, rgba(243,220,139,.28), transparent 55%),
+      radial-gradient(ellipse at 50% 120%, rgba(122,15,22,.55), transparent 60%),
+      var(--black);
+  }
+  /* 스포트라이트 */
+  .spot {
+    position: absolute; top: -20%; width: 40vw; height: 130%;
+    background: linear-gradient(180deg, rgba(255,240,190,.16), transparent 70%);
+    filter: blur(8px); pointer-events: none;
+    clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%);
+  }
+  .spot.left  { left: 5%;  transform-origin: top center; animation: sway 9s ease-in-out infinite; }
+  .spot.right { right: 5%; transform-origin: top center; animation: sway 9s ease-in-out infinite reverse; }
+  @keyframes sway { 0%,100% { transform: rotate(14deg); } 50% { transform: rotate(-10deg); } }
+
+  /* 아르데코 선 장식 */
+  .deco-frame {
+    position: absolute; inset: 40px; border: 1px solid rgba(212,175,55,.25); pointer-events: none;
+  }
+  .deco-frame::before, .deco-frame::after {
+    content: ""; position: absolute; width: 60px; height: 60px; border: 2px solid var(--gold);
+  }
+  .deco-frame::before { top: -8px; left: -8px; border-right: none; border-bottom: none; }
+  .deco-frame::after  { bottom: -8px; right: -8px; border-left: none; border-top: none; }
+
+  /* 반짝이 */
+  .sparkle {
+    position: absolute; width: 3px; height: 3px; border-radius: 50%;
+    background: var(--gold-light); box-shadow: 0 0 6px var(--gold-light);
+    animation: twinkle 3s ease-in-out infinite; opacity: 0;
+  }
+  @keyframes twinkle { 0%,100% { opacity: 0; transform: scale(.5); } 50% { opacity: 1; transform: scale(1.2); } }
+
+  .hero .eyebrow {
+    font-family: 'Cinzel', serif; letter-spacing: .5em; font-size: .85rem; color: var(--gold);
+    opacity: 0; animation: fadeUp 1.2s .2s forwards;
+  }
+  .hero h1 {
+    font-family: 'Cinzel', serif; font-weight: 700;
+    font-size: clamp(2.8rem, 9vw, 7.5rem); line-height: 1; letter-spacing: .06em;
+    margin: 18px 0 6px;
+    opacity: 0; animation: fadeUp 1.2s .5s forwards;
+  }
+  .hero h2 {
+    font-family: 'Noto Serif KR', serif; font-weight: 500;
+    font-size: clamp(1.1rem, 2.6vw, 1.7rem); letter-spacing: .3em;
+    opacity: 0; animation: fadeUp 1.2s .8s forwards;
+  }
+  .hero p.sub {
+    max-width: 560px; margin-top: 10px; color: var(--muted);
+    font-family: 'Noto Serif KR', serif; font-size: 1.05rem;
+    opacity: 0; animation: fadeUp 1.2s 1.1s forwards;
+  }
+  .hero .deco-line { opacity: 0; animation: fadeUp 1.2s 1s forwards; }
+  .btn {
+    display: inline-block; margin-top: 38px; padding: 14px 42px;
+    font-family: 'Cinzel', serif; letter-spacing: .3em; font-size: .85rem;
+    color: var(--black); background: var(--gold-grad); background-size: 200% 200%;
+    text-decoration: none; border: none; cursor: pointer;
+    box-shadow: 0 0 30px rgba(212,175,55,.35);
+    transition: transform .3s, box-shadow .3s, background-position .6s;
+    opacity: 0; animation: fadeUp 1.2s 1.4s forwards;
+  }
+  .btn:hover { transform: translateY(-3px); box-shadow: 0 0 45px rgba(212,175,55,.6); background-position: 100% 0; }
+  .btn-row { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }
+  .btn.alt { background: transparent; color: var(--gold); border: 1px solid var(--gold); box-shadow: none; animation-delay: 1.6s; }
+  .btn.alt:hover { background: rgba(212,175,55,.15); box-shadow: 0 0 30px rgba(212,175,55,.3); }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+
+  .scroll-hint {
+    position: absolute; bottom: 60px; left: 50%; transform: translateX(-50%);
+    font-family: 'Cinzel', serif; font-size: .7rem; letter-spacing: .4em; color: var(--muted);
+  }
+  .scroll-hint::after {
+    content: ""; display: block; width: 1px; height: 40px; margin: 10px auto 0;
+    background: linear-gradient(var(--gold), transparent); animation: drop 2s infinite;
+  }
+  @keyframes drop { 0% { transform: scaleY(0); transform-origin: top; } 60% { transform: scaleY(1); transform-origin: top; } 100% { transform: scaleY(1); opacity: 0; } }
+
+  /* ---------- 레드카펫 구분선 ---------- */
+  .carpet {
+    height: 14px;
+    background: linear-gradient(90deg, var(--red), #a3161f, var(--red));
+    border-top: 2px solid var(--gold-dark); border-bottom: 2px solid var(--gold-dark);
+  }
+
+  /* ---------- 섹션 공통 ---------- */
+  section.block { padding: 110px 6vw; max-width: 1200px; margin: 0 auto; }
+  .section-title { text-align: center; margin-bottom: 70px; }
+  .section-title .en { font-family: 'Cinzel', serif; letter-spacing: .45em; color: var(--gold); font-size: .85rem; }
+  .section-title h3 { font-family: 'Noto Serif KR', serif; font-weight: 700; font-size: clamp(1.8rem, 4vw, 2.8rem); margin-top: 8px; }
+
+  /* ---------- 랭킹 카드 ---------- */
+  .ranking { display: flex; flex-direction: column; gap: 34px; }
+  .card {
+    position: relative; display: grid;
+    grid-template-columns: 150px 1fr 280px; align-items: center; gap: 34px;
+    padding: 34px 40px;
+    background: linear-gradient(135deg, #16131b, #0c0b0f);
+    border: 1px solid rgba(212,175,55,.22);
+    opacity: 0; transform: translateY(50px);
+    transition: opacity .9s ease, transform .9s ease, border-color .4s, box-shadow .4s;
+  }
+  .card.show { opacity: 1; transform: none; }
+  .card:hover { border-color: var(--gold); box-shadow: 0 0 40px rgba(212,175,55,.15); }
+  .card::before {
+    content: ""; position: absolute; inset: 6px; border: 1px solid rgba(212,175,55,.08); pointer-events: none;
+  }
+  .rank-num {
+    font-family: 'Cinzel', serif; font-weight: 700; font-size: 5.2rem; line-height: 1; text-align: center;
+  }
+  .rank-num small {
+    display: block; font-size: .7rem; letter-spacing: .4em; color: var(--muted); margin-bottom: 6px; font-weight: 400;
+  }
+  .info .title-ko { font-size: 1.55rem; font-weight: 700; }
+  .info .title-en { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.15rem; color: var(--gold-light); }
+  .info .meta { margin-top: 10px; font-size: .9rem; color: var(--muted); }
+  .info .cast { margin-top: 8px; font-size: .92rem; color: var(--text); }
+  .info .cast b { font-family: 'Cinzel', 'Noto Serif KR', serif; font-weight: 600; color: var(--gold); letter-spacing: .1em; margin-right: 8px; font-size: .8rem; }
+  .info .plot { margin-top: 8px; font-size: .9rem; line-height: 1.75; color: #c9c1ad; word-break: keep-all; }
+  .card.winner .info .plot { max-width: 620px; margin-left: auto; margin-right: auto; }
+  .info .meta span + span::before { content: "·"; margin: 0 10px; color: var(--gold-dark); }
+
+  .split { margin-top: 16px; }
+  .split .bar { display: flex; height: 6px; background: #222; overflow: hidden; }
+  .split .dom { background: var(--gold); width: 0; transition: width 1.4s ease .3s; }
+  .split .intl { background: var(--red); width: 0; transition: width 1.4s ease .3s; }
+  .split .legend { display: flex; justify-content: space-between; font-size: .78rem; color: var(--muted); margin-top: 6px; }
+  .split .legend i { display: inline-block; width: 8px; height: 8px; margin-right: 6px; }
+
+  .gross { text-align: right; }
+  .gross .label { font-family: 'Cinzel', serif; letter-spacing: .3em; font-size: .7rem; color: var(--muted); }
+  .gross .amount { font-family: 'Cinzel', serif; font-weight: 600; font-size: 2rem; line-height: 1.2; }
+  .gross .won { font-size: .85rem; color: var(--muted); }
+  .kr {
+    margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(212,175,55,.2);
+  }
+  .kr .label { font-family: 'Cinzel', serif; letter-spacing: .3em; font-size: .68rem; color: var(--muted); }
+  .kr .num { font-family: 'Noto Serif KR', serif; font-weight: 700; font-size: 1.25rem; color: var(--text); }
+  .kr .num.none { font-weight: 500; font-size: 1rem; color: var(--muted); }
+  .kr .asof { font-size: .72rem; color: var(--muted); }
+
+  /* ---------- 1위 특별 연출 ---------- */
+  .card.podium { border: 1px solid var(--gold); box-shadow: 0 0 40px rgba(212,175,55,.12); }
+  .card.winner {
+    grid-template-columns: 1fr; text-align: center; padding: 70px 40px 60px;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(243,220,139,.22), transparent 60%),
+      linear-gradient(135deg, #1b1610, #0c0b0f);
+    border: 1px solid var(--gold);
+  }
+  .card.winner .rank-num { font-size: 8rem; }
+  .card.winner .info .title-ko { font-size: 2.3rem; }
+  .card.winner .gross { text-align: center; }
+  .card.winner .gross .amount { font-size: 3.2rem; }
+  .card.winner .split { max-width: 520px; margin: 22px auto 0; }
+  .card.winner .kr { max-width: 320px; margin: 18px auto 0; }
+  .card.winner .kr .num { font-size: 1.6rem; }
+  .laurel { font-family: 'Cinzel', serif; letter-spacing: .5em; color: var(--gold); font-size: .85rem; margin-bottom: 14px; }
+
+  /* 봉투 열기 */
+  .envelope-wrap { text-align: center; margin: 20px 0 40px; }
+  .envelope {
+    display: inline-block; padding: 26px 60px; cursor: pointer;
+    background: linear-gradient(135deg, #e9d9a8, #c9a74f);
+    color: var(--black); font-family: 'Cinzel', serif; letter-spacing: .3em; font-size: .95rem;
+    border: 1px solid var(--gold-dark); position: relative;
+    box-shadow: 0 10px 40px rgba(0,0,0,.6), 0 0 30px rgba(212,175,55,.3);
+    transition: transform .3s;
+  }
+  .envelope:hover { transform: scale(1.04) rotate(-1deg); }
+  .envelope small { display: block; font-family: 'Noto Serif KR', serif; letter-spacing: .1em; font-size: .8rem; margin-top: 6px; }
+  .envelope .rk { display: block; font-size: 2.2rem; letter-spacing: .1em; margin-bottom: 4px; }
+  .envelope.locked { filter: grayscale(.9) brightness(.45); cursor: not-allowed; transform: none; }
+  .envelope.locked:hover { transform: none; }
+  .winner-hidden { display: none; }
+  .winner-hidden.revealed { display: grid; animation: reveal 1.4s ease forwards; }
+  @keyframes reveal { from { opacity: 0; transform: scale(.9); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+
+  /* ---------- 요약 차트 ---------- */
+  .chart { display: flex; flex-direction: column; gap: 14px; }
+  .chart-row { display: grid; grid-template-columns: 40px 220px 1fr 110px; align-items: center; gap: 16px; font-size: .92rem; }
+  .chart-row .r { font-family: 'Cinzel', serif; color: var(--gold); text-align: center; }
+  .chart-row .track { height: 14px; background: #1b1820; }
+  .chart-row .fill { height: 100%; width: 0; background: var(--gold-grad); transition: width 1.6s cubic-bezier(.2,.8,.2,1); }
+  .chart-row.masked .nm, .chart-row.masked .v { filter: blur(6px); user-select: none; }
+  .chart-row .v { font-family: 'Cinzel', serif; text-align: right; color: var(--gold-light); }
+
+  /* ---------- 푸터 ---------- */
+  footer {
+    text-align: center; padding: 60px 20px 70px; color: var(--muted); font-size: .82rem;
+    border-top: 1px solid rgba(212,175,55,.2);
+  }
+  footer .brand { font-family: 'Cinzel', serif; letter-spacing: .4em; color: var(--gold); margin-bottom: 10px; }
+  footer a { color: var(--gold-light); }
+
+  /* ---------- 반응형 ---------- */
+  @media (max-width: 860px) {
+    nav ul li:not(.cal) { display: none; }
+    .card { grid-template-columns: 1fr; text-align: center; gap: 14px; padding: 30px 24px; }
+    .gross { text-align: center; }
+    .chart-row { grid-template-columns: 30px 1fr 80px; }
+    .chart-row .track { grid-column: 1 / -1; order: 4; }
+    .deco-frame { inset: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="brand">GOLDEN REEL 2026</div>
+  <ul>
+    <li><a href="#ranking">RANKING</a></li>
+    <li><a href="#chart">CHART</a></li>
+    <li><a href="#about">ABOUT</a></li>
+    <li class="cal"><a href="cal.html">PREMIERES</a></li>
+    <li class="cal"><a href="memo.html">MEMO</a></li>
+  </ul>
+</nav>
+
+<header class="hero" id="hero">
+  <div class="spot left"></div>
+  <div class="spot right"></div>
+  <div class="deco-frame"></div>
+
+  <div class="eyebrow">THE 2026 BOX OFFICE CEREMONY</div>
+  <h1 class="gold-text">TOP 10</h1>
+  <h2>2026 전 세계 흥행 영화 순위</h2>
+  <div class="deco-line"><span class="diamond"></span></div>
+  <p class="sub">2026년 개봉작 중 전 세계에서 가장 많은 관객의 선택을 받은 열 편의 작품을 10위부터 1위까지 차례로 소개합니다.</p>
+  <div class="btn-row">
+    <a href="#ranking" class="btn">ENTER THE CEREMONY</a>
+    <a href="cal.html" class="btn alt">PREMIERES · 개봉 일정 캘린더</a>
+  </div>
+
+  <div class="scroll-hint">SCROLL</div>
+</header>
+
+<div class="carpet"></div>
+
+<section class="block" id="ranking">
+  <div class="section-title">
+    <div class="en">THE NOMINEES</div>
+    <h3>10위부터 1위까지</h3>
+    <p style="color:var(--muted);margin-top:10px;font-size:.95rem;">3위부터는 봉투를 눌러 하나씩 공개하세요</p>
+    <div class="deco-line"><span class="diamond"></span></div>
+  </div>
+
+  <div class="ranking" id="rankingList"></div>
+</section>
+
+<div class="carpet"></div>
+
+<section class="block" id="chart">
+  <div class="section-title">
+    <div class="en">AT A GLANCE</div>
+    <h3>전 세계 매출 한눈에 보기</h3>
+    <div class="deco-line"><span class="diamond"></span></div>
+  </div>
+  <div class="chart" id="chartList"></div>
+</section>
+
+<footer id="about">
+  <div class="brand">GOLDEN REEL 2026</div>
+  <p>매출액은 미국 달러(USD) 기준 전 세계 누적 극장 매출이며, 국내 관객수는 영화관입장권 통합전산망 집계를 인용한 보도 기준입니다(작품별 기준일 표기, "이상"은 그 이후 최종치가 확인되지 않은 경우). 원화 환산은 1달러 = <span id="rateText"></span>원으로 계산한 참고값입니다.</p>
+  <p>데이터 출처: 전 세계 매출 <a href="https://www.the-numbers.com/box-office-records/worldwide/all-movies/cumulative/released-in-2026" target="_blank" rel="noopener">The Numbers</a> · 국내 관객 영화진흥위원회 통합전산망(언론 보도 인용) · 2026년 12월 4일 조회 기준 · 상영 중인 작품은 수치가 계속 바뀔 수 있습니다.</p>
+  <p style="margin-top:14px;">본 사이트는 학습용 팬 페이지이며 특정 시상식과 관련이 없습니다.</p>
+  <p style="margin-top:14px;"><a href="cal.html">PREMIERES · 개봉 일정 캘린더 보기 →</a></p>
+</footer>
+
+<script>
+  // ===== 데이터 =====
+  // ww/dom/intl: 매출(USD) · kr: 국내 관객수(명, 없으면 null) · krAsOf: 기준일 · krPlus: true면 "이상"
+  const KRW_RATE = 1400; // 원화 환산용 참고 환율
+
+  const movies = [
+    { rank: 1, cast: "톰 홀랜드, 젠데이아", plot: "'노 웨이 홈' 이후 모두의 기억에서 지워진 피터 파커가 자신의 정체를 아는 의문의 적과 마주한다. DNA 변이로 생긴 통제할 수 없는 힘까지 떠안은 채 소중한 사람들을 지키려 싸운다.",  ko: "스파이더맨: 브랜드 뉴 데이", en: "Spider-Man: Brand New Day",    director: "데스틴 대니얼 크레턴", genre: "슈퍼히어로",    ww: 2524006105, dom: 959082733, intl: 1564923372, kr: 9057229,  krAsOf: "11/28" },
+    { rank: 2, cast: "맷 데이먼, 톰 홀랜드, 앤 해서웨이, 젠데이아", plot: "호메로스의 고전 서사시 '오디세이아'가 원작이다. 트로이 전쟁을 끝낸 영웅 오디세우스가 고향으로 돌아가기 위해 길고 험난한 항해에 나선다.",  ko: "오디세이",                   en: "The Odyssey",                  director: "크리스토퍼 놀란",       genre: "서사 어드벤처", ww: 1806885248, dom: 625595435, intl: 1181289813, kr: 12369705, krAsOf: "11/28" },
+    { rank: 3, cast: "톰 행크스, 팀 알렌, 조앤 쿠삭 (목소리)", plot: "주인 보니의 관심이 새로 생긴 스마트 태블릿 '릴리패드'에게 쏠리자, 우디·버즈·제시와 장난감들이 다시 힘을 모아 예상 밖의 모험을 떠난다.",  ko: "토이 스토리 5",              en: "Toy Story 5",                  director: "앤드루 스탠턴",         genre: "애니메이션",    ww: 1149682008, dom: 480294461, intl: 669387547,  kr: 2952115,  krAsOf: "11/28" },
+    { rank: 4, cast: "자파 잭슨", plot: "잭슨 파이브 시절부터 솔로 아티스트로 성공해 '팝의 황제'가 되기까지, 마이클 잭슨의 음악과 무대를 따라가는 전기 영화. 마이클의 실제 조카가 주인공을 연기했다.",  ko: "마이클",                     en: "Michael",                      director: "앙투안 퓨쿠아",         genre: "음악 전기",     ww: 1021426595, dom: 372303388, intl: 649123207,  kr: 1580000,  krAsOf: "6/14",  krPlus: true },
+    { rank: 5, cast: "크리스 프랫, 안야 테일러조이, 잭 블랙 (목소리)", plot: "쿠파 주니어에게 납치된 로젤리나를 구하러 피치 공주가 다른 은하로 떠나고, 마리오와 루이지 형제도 그 뒤를 따라 우주 모험에 뛰어든다.",  ko: "슈퍼 마리오 갤럭시 무비",    en: "The Super Mario Galaxy Movie", director: "아론 호바스 · 마이클 젤레닉", genre: "애니메이션", ww: 1013300835, dom: 429814610, intl: 583486225, kr: 1538798, krAsOf: "5/24", krPlus: true },
+    { rank: 6, cast: "메릴 스트립, 앤 해서웨이, 에밀리 블런트", plot: "20년 만에 다시 얽힌 편집장 미란다와 앤디, 명품 브랜드 임원이 된 에밀리가 크게 달라진 미디어 환경 속에서 패션계의 주도권을 두고 다시 맞붙는다.",  ko: "악마는 프라다를 입는다 2",   en: "The Devil Wears Prada 2",      director: "데이비드 프랭클",       genre: "코미디 드라마", ww: 693492689,  dom: 220556651, intl: 472936038,  kr: 1444283,  krAsOf: "5/18",  krPlus: true },
+    { rank: 7, cast: "라이언 고슬링", plot: "기억을 잃은 채 우주선에서 홀로 깨어난 그레이스. 그는 멸망 위기에 놓인 인류를 구할 마지막 임무를 자신이 맡고 있다는 사실을 알게 된다.",  ko: "프로젝트 헤일메리",          en: "Project Hail Mary",            director: "필 로드 · 크리스 밀러",  genre: "SF",            ww: 685231348,  dom: 344050007, intl: 341181341,  kr: 2923600,  krAsOf: "11/28" },
+    { rank: 8, cast: "선텅", plot: "'바얀불락의 왕' 장츠가 새로운 국제 랠리 대회에 팀 감독으로 초대받아 옛 동료들과 다시 달린다. 하지만 진짜 위기는 경기 밖에서 조용히 커지고 있다.",  ko: "페가수스 3",                 en: "Pegasus 3 (飞驰人生3)",         director: "한한",                  genre: "레이싱 코미디", ww: 641059523,  dom: 1374946,   intl: 639684577,  kr: null },
+    { rank: 9, cast: "피에르 코팽 (목소리)", plot: "천만 감독을 꿈꾸는 미니언 제임스·헨리·에드가 영화에 쓸 진짜 몬스터를 찾아 나섰다가, 세상 곳곳에 봉인돼 있던 괴물들을 깨워 대혼란을 일으킨다.",  ko: "미니언즈 & 몬스터즈",        en: "Minions & Monsters",           director: "피에르 코팽",           genre: "애니메이션",    ww: 531187184,  dom: 183171260, intl: 348015924,  kr: 770000,   krAsOf: "CGV 집계", krApprox: true },
+    { rank: 10, cast: "인디 네버레티, 마이클 존스턴", plot: "소원을 들어주는 나뭇가지로 오랜 친구 니키의 사랑을 얻게 된 베어. 그러나 이뤄진 짝사랑은 점점 걷잡을 수 없는 섬뜩한 집착으로 변해 간다.", ko: "옵세션",                     en: "Obsession",                    director: "커리 바커",             genre: "호러",          ww: 521252715,  dom: 263451715, intl: 257801000,  kr: 973871,   krAsOf: "10/28" }
+  ];
+
+  const REVEAL_FROM = 3; // 이 순위부터 봉투로 공개
+
+  // ===== 포맷 함수 =====
+  const usd = n => "$" + n.toLocaleString("en-US");
+  const usdShort = n => n >= 1e9 ? "$" + (n / 1e9).toFixed(2) + "B" : "$" + Math.round(n / 1e6) + "M";
+  const krw = n => {
+    const won = n * KRW_RATE;
+    const jo = Math.floor(won / 1e12);
+    const eok = Math.round((won % 1e12) / 1e8);
+    return "약 " + (jo ? jo + "조 " : "") + eok.toLocaleString("ko-KR") + "억 원";
+  };
+  const krText = m => {
+    if (m.kr == null) return `<div class="num none">국내 개봉 정보 없음</div>`;
+    // 십만 단위 표기: 일반 값은 반올림, "이상" 값은 버림(최소치가 부풀려지지 않도록)
+    const r = m.krPlus ? Math.floor(m.kr / 1e5) * 1e5 : Math.round(m.kr / 1e5) * 1e5;
+    const man = (r / 1e4).toLocaleString("ko-KR") + "만 명";
+    const n = m.krPlus ? man + " 이상" : "약 " + man;
+    return `<div class="num">${n}</div><div class="asof">${m.krAsOf} 기준</div>`;
+  };
+  document.getElementById("rateText").textContent = KRW_RATE.toLocaleString("ko-KR");
+
+  // ===== 카드 HTML =====
+  function cardHTML(m) {
+    const domPct = (m.dom / m.ww * 100).toFixed(1);
+    const intlPct = (m.intl / m.ww * 100).toFixed(1);
+    return `
+      ${m.rank === 1 ? '<div class="laurel">★ AND THE WINNER IS ★</div>' : ""}
+      <div class="rank-num gold-text"><small>RANK</small>${m.rank}</div>
+      <div class="info">
+        <div class="title-ko">${m.ko}</div>
+        <div class="title-en">${m.en}</div>
+        <div class="meta"><span>감독 ${m.director}</span><span>${m.genre}</span></div>
+        <div class="cast"><b>주연</b> ${m.cast}</div>
+        <p class="plot">${m.plot}</p>
+        <div class="split">
+          <div class="bar"><div class="dom" data-w="${domPct}"></div><div class="intl" data-w="${intlPct}"></div></div>
+          <div class="legend">
+            <span><i style="background:var(--gold)"></i>북미 ${domPct}%</span>
+            <span><i style="background:var(--red)"></i>해외 ${intlPct}%</span>
+          </div>
+        </div>
+      </div>
+      <div class="gross">
+        <div class="label">WORLDWIDE</div>
+        <div class="amount gold-text" data-target="${m.ww}">$0</div>
+        <div class="won">${krw(m.ww)}</div>
+        <div class="kr"><div class="label">KOREA 국내 관객</div>${krText(m)}</div>
+      </div>`;
+  }
+
+  // ===== 카드 생성 (10위 → 1위) =====
+  const list = document.getElementById("rankingList");
+  [...movies].sort((a, b) => b.rank - a.rank).forEach(m => {
+    const card = document.createElement("article");
+    card.innerHTML = cardHTML(m);
+    if (m.rank > REVEAL_FROM) {
+      card.className = "card";
+      list.appendChild(card);
+      return;
+    }
+    // 3위·2위·1위: 봉투를 열어야 공개
+    const wrap = document.createElement("div");
+    wrap.className = "envelope-wrap";
+    const locked = m.rank !== REVEAL_FROM;
+    wrap.innerHTML = `<div class="envelope${locked ? " locked" : ""}" data-rank="${m.rank}" role="button" tabindex="0">
+        <span class="rk">No. ${m.rank}</span>OPEN THE ENVELOPE
+        <small>${locked ? (m.rank + 1) + "위를 먼저 공개하세요" : "클릭해서 " + m.rank + "위 공개"}</small></div>`;
+    list.appendChild(wrap);
+
+    card.className = "card winner-hidden " + (m.rank === 1 ? "winner" : "podium");
+    card.id = "card" + m.rank;
+    list.appendChild(card);
+  });
+
+  // ===== 숫자 카운트업 =====
+  function countUp(el) {
+    const target = Number(el.dataset.target);
+    const duration = 1800;
+    const start = performance.now();
+    function tick(now) {
+      const p = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = usd(Math.floor(target * eased));
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function activate(card) {
+    card.classList.add("show");
+    card.querySelectorAll(".split [data-w]").forEach(b => b.style.width = b.dataset.w + "%");
+    const amt = card.querySelector(".amount");
+    if (amt && !amt.dataset.done) { amt.dataset.done = "1"; countUp(amt); }
+  }
+
+  // ===== 스크롤 등장 효과 (4~10위) =====
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { activate(e.target); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.25 });
+  document.querySelectorAll(".card:not(.winner-hidden)").forEach(c => io.observe(c));
+
+  // ===== 봉투 열기 (3 → 2 → 1 순서) =====
+  function openEnvelope(env) {
+    if (env.classList.contains("locked")) {
+      env.animate([{ transform: "translateX(0)" }, { transform: "translateX(-8px)" }, { transform: "translateX(8px)" }, { transform: "translateX(0)" }], { duration: 300 });
+      return;
+    }
+    const rank = Number(env.dataset.rank);
+    const card = document.getElementById("card" + rank);
+    env.parentElement.style.display = "none";
+    card.classList.add("revealed");
+    setTimeout(() => activate(card), 200);
+    burst(rank === 1 ? 140 : 70);
+
+    // 차트에서 해당 순위 공개
+    const row = document.querySelector(`.chart-row[data-rank="${rank}"]`);
+    if (row) row.classList.remove("masked");
+
+    // 다음 봉투 잠금 해제
+    const next = document.querySelector(`.envelope[data-rank="${rank - 1}"]`);
+    if (next) {
+      next.classList.remove("locked");
+      next.querySelector("small").textContent = "클릭해서 " + (rank - 1) + "위 공개";
+    }
+  }
+  document.querySelectorAll(".envelope").forEach(env => {
+    env.addEventListener("click", () => openEnvelope(env));
+    env.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openEnvelope(env); } });
+  });
+
+  // 금색 꽃가루
+  function burst(count) {
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement("div");
+      const size = 4 + Math.random() * 6;
+      Object.assign(p.style, {
+        position: "fixed", left: "50%", top: "50%", width: size + "px", height: size * 1.6 + "px",
+        background: Math.random() > .3 ? "#d4af37" : "#f3dc8b", zIndex: 100, pointerEvents: "none"
+      });
+      document.body.appendChild(p);
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 200 + Math.random() * 400;
+      p.animate([
+        { transform: "translate(-50%,-50%) rotate(0deg)", opacity: 1 },
+        { transform: `translate(${Math.cos(angle) * dist}px, ${Math.sin(angle) * dist + 300}px) rotate(${Math.random() * 720}deg)`, opacity: 0 }
+      ], { duration: 1800 + Math.random() * 1200, easing: "cubic-bezier(.2,.7,.4,1)" }).onfinish = () => p.remove();
+    }
+  }
+
+  // ===== 요약 차트 (공개 전 1~3위는 가림) =====
+  const chart = document.getElementById("chartList");
+  const max = Math.max(...movies.map(m => m.ww));
+  movies.forEach(m => {
+    const row = document.createElement("div");
+    row.className = "chart-row" + (m.rank <= REVEAL_FROM ? " masked" : "");
+    row.dataset.rank = m.rank;
+    row.innerHTML = `<div class="r">${m.rank}</div><div class="nm">${m.ko}</div>
+      <div class="track"><div class="fill" data-w="${(m.ww / max * 100).toFixed(1)}"></div></div>
+      <div class="v">${usdShort(m.ww)}</div>`;
+    chart.appendChild(row);
+  });
+  const chartIO = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting) {
+      chart.querySelectorAll(".fill").forEach((f, i) => setTimeout(() => f.style.width = f.dataset.w + "%", i * 90));
+      chartIO.disconnect();
+    }
+  }, { threshold: 0.3 });
+  chartIO.observe(chart);
+
+  // ===== 히어로 반짝이 =====
+  const hero = document.getElementById("hero");
+  for (let i = 0; i < 40; i++) {
+    const s = document.createElement("div");
+    s.className = "sparkle";
+    s.style.left = Math.random() * 100 + "%";
+    s.style.top = Math.random() * 100 + "%";
+    s.style.animationDelay = Math.random() * 3 + "s";
+    hero.appendChild(s);
+  }
+
+  // ===== 스크롤 시 내비 배경 =====
+  const nav = document.getElementById("nav");
+  window.addEventListener("scroll", () => nav.classList.toggle("scrolled", window.scrollY > 60));
+</script>
+</body>
+</html>

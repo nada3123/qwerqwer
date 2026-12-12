@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111111">
+<title>한 주 할 일 메모</title>
+<style>
+  :root{
+    /* 월별 테마가 JS로 덮어쓰는 값 (기본: 12월 크리스마스) */
+    --red:#d62828; --coral:#ff5a4d; --red-dk:#9d1c1c; --sub:#1f8a4c; --rgb:214,40,40;
+    --bg:#111111; --panel:#1c1c1e; --ink:#0a0a0a;
+    --line:#2f2f33; --text:#f4f4f4; --muted:#9a9aa1;
+  }
+  *{box-sizing:border-box}
+  html{font-size:17px}
+  @media (min-width:700px){html{font-size:18px}}
+  body{
+    margin:0;min-height:100vh;color:var(--text);
+    font-family:"Pretendard","Malgun Gothic",system-ui,sans-serif;
+    background:
+      radial-gradient(ellipse at 50% -10%,rgba(var(--rgb),.24),transparent 55%),
+      radial-gradient(ellipse at 50% 115%,var(--warm,transparent),transparent 55%),
+      var(--bg) fixed;
+  }
+  button{font-family:inherit;cursor:pointer}
+
+  /* 떨어지는 계절 장식 */
+  .fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+  .fx span{position:absolute;top:-12vh;opacity:.65;will-change:transform;
+    animation:fall linear infinite}
+  @keyframes fall{
+    from{transform:translate(0,-12vh) rotate(0deg)}
+    to{transform:translate(var(--dx),115vh) rotate(360deg)}
+  }
+  @media (prefers-reduced-motion:reduce){.fx{display:none}.lights i{animation:none}}
+
+  /* 겨울 감성(12~2월): 크리스마스 전구, 창가의 따뜻한 불빛, 눈 쌓인 바닥 */
+  .lights{position:absolute;left:0;right:0;top:0;height:34px;display:none;justify-content:space-around;
+    pointer-events:none;overflow:hidden}
+  .lights::before{content:"";position:absolute;left:-2%;right:-2%;top:4px;height:10px;
+    border-top:2px solid #3a3a3a;border-radius:50%}
+  .lights i{position:relative;top:9px;width:10px;height:15px;border-radius:50% 50% 50% 50%/35% 35% 65% 65%;
+    background:var(--b);box-shadow:0 0 10px 3px var(--b);animation:twinkle 2.4s ease-in-out infinite}
+  @keyframes twinkle{0%,100%{opacity:1}50%{opacity:.3}}
+  header.lit{padding-top:46px}
+  header.lit .lights{display:flex}
+  .cozy{margin-top:8px;padding:0 8px;font-size:.98rem;font-style:italic;color:#e9d9b8}
+  .snow{position:fixed;left:0;right:0;bottom:0;height:34px;pointer-events:none;z-index:4;display:none;
+    background:radial-gradient(ellipse 50px 24px at 50% 100%,rgba(235,244,255,.3) 98%,transparent 100%) repeat-x;
+    background-size:80px 34px}
+  body.snowy .snow{display:block}
+  body.snowy .day.today{box-shadow:0 0 0 1px var(--red),0 0 26px rgba(255,179,71,.32)}
+  body.snowy .dayprog{border-color:#ffb347;box-shadow:0 0 18px rgba(255,179,71,.22)}
+
+  header{position:relative;padding:26px 16px 24px;text-align:center;background:var(--ink);
+    border-bottom:4px solid var(--red);box-shadow:0 4px 14px rgba(0,0,0,.5)}
+  /* 가랜드 띠: 포인트 색 + 보조 색 줄무늬 */
+  header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:6px;
+    background:repeating-linear-gradient(90deg,var(--red) 0 18px,var(--sub) 18px 36px)}
+  header .eyebrow{margin:0 0 6px;font-size:.8rem;letter-spacing:.35em;color:var(--coral);font-weight:700}
+  header h1{margin:0;font-size:2.1rem;letter-spacing:.5px;color:#fff}
+  header .season{margin:10px 0 0;font-size:1.2rem;font-weight:700;color:var(--coral)}
+  header p{margin:8px 0 0;font-size:1.1rem;color:var(--muted)}
+
+  main{position:relative;max-width:1100px;margin:0 auto;padding:28px 16px 56px}
+
+  .bar{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  .bar .nav{flex:1;display:flex;align-items:center;justify-content:center;text-decoration:none;
+    height:52px;min-width:52px;padding:0 12px;font-size:1.1rem;font-weight:700;color:#fff;
+    background:var(--panel);border:1px solid var(--line);border-radius:10px}
+  .bar .nav:hover{border-color:var(--red)}
+  .bar .nav:active{background:var(--red)}
+  .bar .now{flex:1;height:52px;font-size:1.05rem;font-weight:700;color:#fff;background:var(--red);
+    border:0;border-radius:10px}
+  .bar .now:hover{background:var(--coral)}
+  .bar .now:active{background:var(--red-dk)}
+
+  .quote{margin:0 0 18px;padding:24px 26px;background:var(--panel);border:1px solid var(--line);
+    border-left:7px solid var(--red);border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+  .quote .ql{margin-bottom:10px;font-size:.95rem;font-weight:700;letter-spacing:.2em;color:var(--coral)}
+  .quote .qt{font-size:1.75rem;font-weight:800;line-height:1.5;word-break:keep-all}
+  .quote .qo{margin-top:10px;font-size:1.15rem;font-style:italic;line-height:1.5;color:var(--muted)}
+  .quote .qs{margin-top:12px;text-align:right;font-size:1.2rem;font-weight:700;color:var(--coral)}
+  .dayprog{margin:0 0 14px;padding:14px 16px;background:var(--panel);border:1px solid var(--red);
+    border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+  .dayprog .dl{font-size:1.15rem;font-weight:800;margin-bottom:10px}
+  .dayprog .db{height:16px;background:var(--line);border-radius:99px;overflow:hidden}
+  .dayprog .db i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--sub));transition:width .25s}
+  .dayprog .mv{margin-top:14px;width:100%;height:50px;font-size:1.05rem;font-weight:700;color:#fff;
+    background:transparent;border:1px solid var(--red);border-radius:10px}
+  .dayprog .mv:hover{background:rgba(var(--rgb),.3)}
+  .dayprog .mv:active{background:var(--red)}
+  .sum{margin:0 0 18px;color:var(--muted);font-size:1.05rem;text-align:center}
+  .prog{height:8px;margin:8px auto 0;background:var(--line);border-radius:99px;overflow:hidden}
+  .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--sub));transition:width .25s}
+
+  .week{display:grid;grid-template-columns:1fr;gap:16px}
+  @media (min-width:900px){.week{grid-template-columns:1fr 1fr}}
+
+  .day{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    box-shadow:0 4px 14px rgba(0,0,0,.45);overflow:hidden}
+  .day.today{border-color:var(--red);box-shadow:0 0 0 1px var(--red),0 4px 18px rgba(var(--rgb),.28)}
+  .day.sel{outline:2px dashed var(--sub);outline-offset:3px}
+  .dh .selb{padding:2px 10px;font-size:.75rem;font-weight:700;color:#fff;background:var(--sub);border-radius:99px}
+  .dh{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:12px 16px;background:var(--ink);
+    border-bottom:2px solid var(--line)}
+  .day.today .dh{border-bottom-color:var(--red)}
+  .dh .dn{font-size:1.25rem;font-weight:800}
+  .dh .dn.sun{color:#ff8fb1}
+  .dh .dn.sat{color:#7fb3ff}
+  .dh .badge{padding:2px 10px;font-size:.75rem;font-weight:700;color:#fff;background:var(--red);border-radius:99px}
+  .dh .hol{padding:2px 10px;font-size:.8rem;font-weight:700;color:#fff;background:var(--sub);border-radius:99px}
+  .dh .cnt{margin-left:auto;font-size:.95rem;color:var(--muted)}
+
+  ul{list-style:none;margin:0;padding:0}
+  li{position:relative;display:flex;align-items:center;gap:10px;padding:6px 10px 6px 20px;min-height:60px;
+    border-bottom:1px dashed var(--line)}
+  li::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--red)}
+  li.done::before{background:var(--line)}
+  li label{flex:1;display:flex;align-items:center;gap:14px;min-height:48px;cursor:pointer;min-width:0}
+  li input[type=checkbox]{width:28px;height:28px;flex:none;accent-color:var(--red);cursor:pointer}
+  li .t{flex:1;min-width:0;font-size:1.15rem;line-height:1.4;word-break:break-word}
+  li.done .t{text-decoration:line-through;color:#666}
+  .del{flex:none;min-width:56px;height:48px;padding:0 12px;font-size:.95rem;color:var(--muted);
+    background:transparent;border:1px solid var(--line);border-radius:8px}
+  .del:hover,.del:active{color:#fff;background:var(--red);border-color:var(--red)}
+  .empty{padding:18px 16px;color:var(--muted);font-size:1rem;border-bottom:1px dashed var(--line)}
+
+  [hidden]{display:none !important}
+  .tabs{display:flex;gap:8px;margin-bottom:14px}
+  .tabs button{flex:1;height:50px;font-size:1.05rem;font-weight:700;color:var(--muted);background:var(--panel);
+    border:1px solid var(--line);border-radius:10px}
+  .tabs button.on{color:#fff;background:var(--red);border-color:var(--red)}
+  .ovbar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+  .ovbar .ovt{flex:1;min-width:220px;font-size:1.05rem;font-weight:700}
+  .ovbar .tg{height:48px;padding:0 16px;font-size:1.05rem;font-weight:700;color:var(--muted);
+    background:var(--panel);border:1px solid var(--line);border-radius:10px}
+  .ovbar .tg.on{color:#fff;border-color:var(--red);background:rgba(var(--rgb),.35)}
+  .ov{display:grid;grid-template-columns:1fr;gap:12px}
+  @media (min-width:900px){.ov{grid-template-columns:1fr 1fr}}
+  .od{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;
+    box-shadow:0 4px 14px rgba(0,0,0,.45)}
+  .od.today{border-color:var(--red);box-shadow:0 0 0 1px var(--red),0 4px 18px rgba(var(--rgb),.28)}
+  .od.sel{outline:2px dashed var(--sub);outline-offset:3px}
+  .oh{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;width:100%;padding:12px 16px;text-align:left;
+    color:#fff;background:var(--ink);border:0;border-bottom:2px solid var(--line);font-size:1.15rem;font-weight:800}
+  .oh:hover{background:#17171a}
+  .od.today .oh{border-bottom-color:var(--red)}
+  .oh .sun{color:#ff8fb1}
+  .oh .sat{color:#7fb3ff}
+  .oh .badge{padding:2px 10px;font-size:.75rem;font-weight:700;color:#fff;background:var(--red);border-radius:99px}
+  .oh .hol{padding:2px 10px;font-size:.8rem;font-weight:700;color:#fff;background:var(--sub);border-radius:99px}
+  .oh .cnt{font-size:.95rem;font-weight:400;color:var(--muted)}
+  .oh .go{margin-left:auto;font-size:.9rem;font-weight:600;color:var(--coral)}
+  .oi{display:flex;gap:10px;align-items:flex-start;padding:9px 16px;font-size:1.1rem;line-height:1.4;
+    border-bottom:1px dashed var(--line)}
+  .oi:last-child{border-bottom:0}
+  .oi .mk{flex:none;width:1.4em;color:var(--coral)}
+  .oi .t{flex:1;min-width:0;word-break:break-word}
+  .oi.done{color:#666}
+  .oi.done .t{text-decoration:line-through}
+  .oe{padding:14px 16px;color:var(--muted)}
+  /* 선택한 날(기본 오늘)의 메모: 맨 위에 큼직하게 */
+  .big{margin-bottom:22px}
+  .big .day{border-width:2px}
+  .big .dh{padding:20px 24px}
+  .big .dh .dn{font-size:1.9rem}
+  .big .dh .badge,.big .dh .selb,.big .dh .hol{font-size:.95rem;padding:3px 14px}
+  .big .dh .cnt{font-size:1.2rem}
+  .big li{min-height:88px;padding:10px 16px 10px 26px;gap:14px}
+  .big li::before{width:7px}
+  .big li label{gap:18px;min-height:64px}
+  .big li input[type=checkbox]{width:38px;height:38px}
+  .big li .t{font-size:1.7rem}
+  .big .del{height:60px;min-width:78px;font-size:1.15rem}
+  .big .empty{padding:30px 24px;font-size:1.35rem}
+  .big .af{padding:14px}
+  .big .af input[type=text]{height:72px;padding:0 18px;font-size:1.45rem}
+  .big .af .add{height:72px;padding:0 34px;font-size:1.4rem}
+  /* 나머지 날짜(밑): 작고 촘촘하게 */
+  .week .dh{padding:8px 12px}
+  .week .dh .dn{font-size:1rem}
+  .week .dh .badge,.week .dh .selb,.week .dh .hol{font-size:.7rem;padding:1px 8px}
+  .week .dh .cnt{font-size:.85rem}
+  .week li{min-height:46px;padding:3px 8px 3px 16px;gap:8px}
+  .week li::before{width:4px}
+  .week li label{gap:10px;min-height:40px}
+  .week li input[type=checkbox]{width:22px;height:22px}
+  .week li .t{font-size:.95rem}
+  .week .del{height:38px;min-width:46px;padding:0 8px;font-size:.8rem}
+  .week .empty{padding:10px 12px;font-size:.85rem}
+  .week .af{padding:8px}
+  .week .af input[type=text]{height:42px;padding:0 10px;font-size:.95rem}
+  .week .af .add{height:42px;padding:0 14px;font-size:.9rem}
+  .io{display:flex;gap:10px;margin-top:24px}
+  .io button{flex:1;height:52px;font-size:1.05rem;font-weight:700;color:#fff;background:var(--panel);
+    border:1px solid var(--line);border-radius:10px}
+  .io button:hover{border-color:var(--red)}
+  .io button:active{background:var(--red)}
+  .af{display:flex;gap:8px;padding:10px}
+  .af input[type=text]{flex:1;min-width:0;height:52px;padding:0 14px;font-size:1.05rem;font-family:inherit;
+    color:#fff;background:var(--ink);border:1px solid var(--line);border-radius:8px;outline:none}
+  .af input[type=text]::placeholder{color:var(--muted)}
+  .af input[type=text]:focus{border-color:var(--red);box-shadow:0 0 0 2px rgba(var(--rgb),.4)}
+  .af .add{height:52px;padding:0 22px;font-size:1.05rem;font-weight:700;color:#fff;
+    background:var(--red);border:0;border-radius:8px}
+  .af .add:hover{background:var(--coral)}
+  .af .add:active{background:var(--red-dk)}
+</style>
+</head>
+<body>
+<div class="fx" id="fx" aria-hidden="true"></div>
+<div class="snow" aria-hidden="true"></div>
+<header id="hdr">
+  <div class="lights" id="lights" aria-hidden="true"></div>
+  <div class="eyebrow">WEEKLY TO-DO</div>
+  <h1>한 주 할 일 메모</h1>
+  <div class="season" id="season"></div>
+  <div class="cozy" id="cozy" hidden></div>
+  <p id="range"></p>
+</header>
+<main>
+  <div class="quote" id="quote">
+    <div class="ql" id="ql"></div>
+    <div class="qt" id="qt"></div>
+    <div class="qo" id="qo"></div>
+    <div class="qs" id="qs"></div>
+  </div>
+  <div class="dayprog" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="dp">
+    <div class="dl" id="dpl"></div>
+    <div class="db"><i id="dpb"></i></div>
+    <button type="button" class="mv" id="mv">➡ 못 한 일 내일로</button>
+  </div>
+  <div class="bar">
+    <button class="nav" id="pd" type="button" aria-label="전날">◀ 전날</button>
+    <a class="nav" id="cal" href="calendar.html">📅 달력</a>
+    <button class="nav" id="nd" type="button" aria-label="다음 날">다음 날 ▶</button>
+  </div>
+  <div class="bar">
+    <button class="nav" id="prev" type="button" aria-label="지난주">‹ 지난주</button>
+    <button class="now" id="now" type="button">오늘로</button>
+    <button class="nav" id="next" type="button" aria-label="다음주">다음주 ›</button>
+  </div>
+  <div class="sum" id="sumbox"><span id="sum"></span><div class="prog"><i id="prog"></i></div></div>
+  <div class="tabs">
+    <button type="button" id="tabcards" class="on">📝 날짜별 카드</button>
+    <button type="button" id="tabweek">📋 이번 주</button>
+  </div>
+  <div class="ovbar" id="ovbar" hidden>
+    <span class="ovt" id="ovt"></span>
+    <button type="button" class="tg" id="tgl" aria-pressed="false">☐ 미완료만 보기</button>
+  </div>
+  <div class="ov" id="ov" hidden></div>
+  <div class="big" id="big"></div>
+  <div class="week" id="week"></div>
+  <div class="io">
+    <button type="button" id="exp">⬇ 내보내기</button>
+    <button type="button" id="imp">⬆ 가져오기</button>
+    <input type="file" id="file" accept="application/json,.json" hidden>
+  </div>
+</main>
+<script>
+(function(){
+  var DAYS = ["일","월","화","수","목","금","토"];
+
+  /* 월별 계절 테마: 아이콘, 문구, 포인트 색(c), 호버 색(h), 눌림 색(d), 보조 색(s), 떨어지는 장식 */
+  var THEMES = {
+    1: {icon:"⛄", text:"새해 복 많이 받으세요",  c:"#3b8fe0", h:"#6fb2f5", d:"#2a6db0", s:"#9fd0ff", fx:["❄️","❄️","⛄","🧣"],
+        lights:["#4aa3ff","#9fd0ff","#ffb703","#ffffff"],
+        cozy:"🧣 눈 내리는 창가에서 시작하는 따뜻한 새해", empty:"☕ 할 일이 없네요. 따뜻한 차 한 잔 어때요?"},
+    2: {icon:"💝", text:"마음을 전하는 달",        c:"#e0457b", h:"#ff7aa3", d:"#a8315a", s:"#8a5cff", fx:["💝","❄️","💗","🧤"],
+        lights:["#ff7aa3","#ffb347","#ffffff","#b79bff"],
+        cozy:"🧤 포근한 담요와 코코아, 아직은 겨울", empty:"🧦 할 일이 없습니다. 포근하게 쉬어요"},
+    3: {icon:"🌱", text:"새 학기, 새 출발",        c:"#3fae6a", h:"#6fd08f", d:"#2c8050", s:"#f2c94c", fx:["🌱","🌼","🍃"]},
+    4: {icon:"🌸", text:"벚꽃이 피는 봄",          c:"#e66a9c", h:"#ff94bd", d:"#b04a76", s:"#f7b6d2", fx:["🌸","🌸","🌷"]},
+    5: {icon:"🌿", text:"푸르른 5월",              c:"#4caf50", h:"#7fd281", d:"#35803a", s:"#ff8fb1", fx:["🌿","🌷","🦋"]},
+    6: {icon:"☔", text:"초여름, 비 오는 날",      c:"#22a6b3", h:"#58d0dc", d:"#177680", s:"#4a8cff", fx:["💧","☔","💧"]},
+    7: {icon:"🌊", text:"한여름의 시작",           c:"#1e9be0", h:"#55bdf5", d:"#146fa3", s:"#ffb703", fx:["🌊","☀️","🐚"]},
+    8: {icon:"🌻", text:"뜨거운 여름",             c:"#f08c00", h:"#ffb340", d:"#b56a00", s:"#2b9348", fx:["🌻","☀️","🍉"]},
+    9: {icon:"🍂", text:"높아진 하늘, 가을의 시작", c:"#e08a1e", h:"#ffb04d", d:"#a8660f", s:"#8c5a2b", fx:["🍂","🌾","🍂"]},
+    10:{icon:"🍁", text:"단풍 물드는 가을",        c:"#e8590c", h:"#ff8a47", d:"#ad4209", s:"#6f2dbd", fx:["🍁","🍂","🎃"]},
+    11:{icon:"🍂", text:"늦가을 낙엽의 계절",      c:"#b5523b", h:"#dc7a62", d:"#853b29", s:"#a68a64", fx:["🍂","🍁","🌰"]},
+    12:{icon:"🎄", text:"메리 크리스마스",         c:"#d62828", h:"#ff5a4d", d:"#9d1c1c", s:"#1f8a4c", fx:["❄️","❄️","🎄","⭐","🎁","✨"],
+        lights:["#ff3b3b","#ffb703","#3ddc84","#4aa3ff"],
+        cozy:"🕯️ 반짝이는 전구, 따뜻한 코코아, 포근한 집 — 크리스마스엔 역시 집이 최고", empty:"☕ 오늘은 코코아 한 잔 하며 쉬어요"}
+  };
+
+  /* 기념일 (월-일) */
+  var HOLIDAYS = {
+    "1-1":"🎍 새해", "2-14":"💝 발렌타인데이", "3-1":"🇰🇷 삼일절", "5-5":"🎈 어린이날",
+    "5-8":"🌹 어버이날", "6-6":"🇰🇷 현충일", "8-15":"🇰🇷 광복절", "10-3":"🇰🇷 개천절",
+    "10-9":"🇰🇷 한글날", "10-31":"🎃 할로윈", "12-24":"🎄 크리스마스 이브", "12-25":"🎅 성탄절",
+    "12-31":"🎆 연말"
+  };
+
+  /* 영화·애니 명대사 (한국어는 의역, o 는 원문). 날짜마다 하나씩 순환한다 */
+  var QUOTES = [
+    {k:"오늘을 즐겨라. 오늘을 붙잡아라, 얘들아.", o:"Carpe diem. Seize the day, boys.", s:"죽은 시인의 사회"},
+    {k:"인생은 초콜릿 상자와 같아. 무엇을 집을지 아무도 모르거든.", o:"Life is like a box of chocolates. You never know what you're gonna get.", s:"포레스트 검프"},
+    {k:"계속 헤엄쳐, 계속 헤엄쳐.", o:"Just keep swimming.", s:"니모를 찾아서"},
+    {k:"무한한 공간 저 너머로!", o:"To infinity and beyond!", s:"토이 스토리"},
+    {k:"중요한 건 내가 속으로 어떤 사람이냐가 아니라, 내가 무엇을 하느냐야.", o:"It's not who I am underneath, but what I do that defines me.", s:"배트맨 비긴즈"},
+    {k:"바쁘게 살든가, 바쁘게 죽든가.", o:"Get busy living, or get busy dying.", s:"쇼생크 탈출"},
+    {k:"희망은 좋은 거예요. 어쩌면 가장 좋은 것일지도 몰라요. 그리고 좋은 것은 결코 죽지 않아요.", o:"Hope is a good thing, maybe the best of things, and no good thing ever dies.", s:"쇼생크 탈출"},
+    {k:"어쨌든 내일은 또 내일의 해가 뜨니까!", o:"After all, tomorrow is another day!", s:"바람과 함께 사라지다"},
+    {k:"하든가, 하지 않든가. 해 보는 건 없다.", o:"Do. Or do not. There is no try.", s:"스타워즈: 제국의 역습"},
+    {k:"우리가 정할 수 있는 건, 주어진 시간으로 무엇을 할 것인가뿐입니다.", o:"All we have to decide is what to do with the time that is given us.", s:"반지의 제왕: 반지 원정대"},
+    {k:"아무리 작은 사람도 미래의 흐름을 바꿀 수 있어요.", o:"Even the smallest person can change the course of the future.", s:"반지의 제왕: 반지 원정대"},
+    {k:"집만 한 곳은 없어.", o:"There's no place like home.", s:"오즈의 마법사"},
+    {k:"여기는 내 집이야. 내가 지켜야 해.", o:"This is my house. I have to defend it.", s:"나 홀로 집에"},
+    {k:"어제는 지나간 역사, 내일은 알 수 없는 미스터리, 하지만 오늘은 선물이야. 그래서 '현재(present)'라고 부르는 거지.", o:"Yesterday is history, tomorrow is a mystery, but today is a gift. That is why it is called the present.", s:"쿵푸팬더"},
+    {k:"네 미래는 아직 쓰이지 않았어. 누구의 미래도 마찬가지야. 네 미래는 네가 만드는 대로 되는 거야.", o:"Your future hasn't been written yet. No one's has. Your future is whatever you make it.", s:"백 투 더 퓨처 3"},
+    {k:"중요한 건 얼마나 세게 때리느냐가 아니야. 얼마나 세게 맞아도 계속 앞으로 나아가느냐지.", o:"It ain't about how hard you hit. It's about how hard you can get hit and keep moving forward.", s:"록키 발보아"},
+    {k:"꿈에 사로잡혀 사는 것을 잊어서는 안 된단다.", o:"It does not do to dwell on dreams and forget to live.", s:"해리 포터와 마법사의 돌"},
+    {k:"가장 어두운 시기에도 불을 켜는 걸 기억하기만 하면 행복은 찾을 수 있단다.", o:"Happiness can be found even in the darkest of times, if one only remembers to turn on the light.", s:"해리 포터와 아즈카반의 죄수"},
+    {k:"생명은 길을 찾아낸다.", o:"Life finds a way.", s:"쥬라기 공원"},
+    {k:"혹시 못 볼지도 모르니 미리 인사할게요. 좋은 아침, 좋은 오후, 좋은 저녁, 그리고 좋은 밤 되세요!", o:"Good morning, and in case I don't see ya, good afternoon, good evening, and good night!", s:"트루먼 쇼"},
+    {k:"네가 누구인지 기억해.", o:"Remember who you are.", s:"라이온 킹"},
+    {k:"누구나 요리할 수 있어.", o:"Anyone can cook.", s:"라따뚜이"},
+    {k:"누구든 무엇이든 될 수 있어.", o:"Anyone can be anything.", s:"주토피아"},
+    {k:"모험은 저 밖에 있어요!", o:"Adventure is out there!", s:"업"},
+    {k:"큰 힘에는 큰 책임이 따른다.", o:"With great power comes great responsibility.", s:"스파이더맨"},
+    {k:"포기하는 순간, 거기서 경기는 끝나는 겁니다.", s:"슬램덩크 (안자이 감독)"},
+    {k:"나는 해적왕이 될 거야!", s:"원피스 (루피)"},
+    {k:"한 번 뱉은 말은 절대 거두지 않아. 그게 내 닌자 도(道)다!", s:"나루토"},
+    {k:"한 번 만난 인연은 잊어버리는 게 아니야. 기억이 나지 않을 뿐이지.", s:"센과 치히로의 행방불명"},
+    {k:"고통 없는 교훈은 의미가 없다. 무언가를 얻으려면 그에 걸맞은 것을 내놓아야 하니까.", s:"강철의 연금술사"},
+    {k:"일어날 일은 일어나는 거야.", o:"Whatever happens, happens.", s:"카우보이 비밥 (스파이크)"},
+    {k:"샛길도 마음껏 즐겨라. 그곳에 네가 원하는 것보다 더 소중한 것이 있을 테니.", s:"헌터×헌터 (징)"},
+    {k:"마음을 불태워라.", s:"귀멸의 칼날 (렌고쿠)"}
+  ];
+
+  function renderQuote(){
+    var n = QUOTES.length;
+    var days = Math.floor(Date.UTC(sel.getFullYear(), sel.getMonth(), sel.getDate()) / 864e5);
+    var q = QUOTES[((days % n) + n) % n];
+    var isToday = keyFor(sel) === todayKey;
+    document.getElementById("ql").textContent = isToday ? "오늘의 명대사" : (sel.getMonth()+1) + "월 " + sel.getDate() + "일의 명대사";
+    document.getElementById("qt").textContent = "“" + q.k + "”";
+    var qo = document.getElementById("qo");
+    qo.textContent = q.o || "";
+    qo.hidden = !q.o;
+    document.getElementById("qs").textContent = "— " + q.s;
+  }
+
+  var weekEl = document.getElementById("week");
+  var rangeEl = document.getElementById("range");
+  var sumEl = document.getElementById("sum");
+  var progEl = document.getElementById("prog");
+  var seasonEl = document.getElementById("season");
+  var fxEl = document.getElementById("fx");
+  var dpEl = document.getElementById("dp");
+  var dpLabel = document.getElementById("dpl");
+  var dpBar = document.getElementById("dpb");
+  var ovEl = document.getElementById("ov");
+  var ovBarEl = document.getElementById("ovbar");
+  var ovTitle = document.getElementById("ovt");
+  var tglEl = document.getElementById("tgl");
+  var tabCards = document.getElementById("tabcards");
+  var tabWeek = document.getElementById("tabweek");
+  var sumBoxEl = document.getElementById("sumbox");
+  var lightsEl = document.getElementById("lights");
+  var cozyEl = document.getElementById("cozy");
+  var hdrEl = document.getElementById("hdr");
+  var curTheme = null;
+  var bigEl = document.getElementById("big");
+  /* 주소의 ?date=YYYY-MM-DD 를 읽는다. 없거나 잘못된 값이면 오늘 */
+  var qd = parseDate(new URLSearchParams(location.search).get("date"));
+  var t0 = new Date();
+  var sel = qd || new Date(t0.getFullYear(), t0.getMonth(), t0.getDate());   /* 선택한 날짜 */
+  var mode = new URLSearchParams(location.search).get("view") === "week" ? "week" : "cards";
+  var onlyUndone = false;    /* [미완료만 보기] 토글 */
+  var scrollSel = !!qd;      /* 달력에서 넘어오면 그 날짜 카드로 스크롤 */
+  var todayKey = "";
+  var focusKey = null;       /* 추가 후 다시 포커스를 줄 날짜 */
+  var themeMonth = 0;
+
+  function pad(n){ return n < 10 ? "0" + n : "" + n; }
+  function keyFor(d){ return "memo:" + d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+
+  function load(key){
+    try {
+      var v = JSON.parse(localStorage.getItem(key));
+      return Array.isArray(v) ? v : [];
+    } catch(e){ return []; }
+  }
+  function save(key, arr){
+    try {
+      if (arr.length) localStorage.setItem(key, JSON.stringify(arr));
+      else localStorage.removeItem(key);
+    } catch(e){}
+  }
+
+  /* "YYYY-MM-DD" 형식이고 실제로 있는 날짜일 때만 Date, 아니면 null */
+  function parseDate(s){
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s || "")) return null;
+    var p = s.split("-"), y = +p[0], m = +p[1], dd = +p[2];
+    var d = new Date(y, m - 1, dd);
+    if (d.getFullYear() !== y || d.getMonth() !== m - 1 || d.getDate() !== dd) return null;
+    return d;
+  }
+  function addDays(d, n){ return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function weekStartOf(d){ return addDays(d, -d.getDay()); }
+
+  function hexToRgb(h){
+    return parseInt(h.slice(1,3),16) + "," + parseInt(h.slice(3,5),16) + "," + parseInt(h.slice(5,7),16);
+  }
+
+  /* 보고 있는 주의 한가운데(수요일)가 속한 달로 테마 결정 */
+  function applyTheme(month){
+    var t = THEMES[month];
+    var s = document.documentElement.style;
+    s.setProperty("--red", t.c);
+    s.setProperty("--coral", t.h);
+    s.setProperty("--red-dk", t.d);
+    s.setProperty("--sub", t.s);
+    s.setProperty("--rgb", hexToRgb(t.c));
+    seasonEl.textContent = t.icon + " " + month + "월 · " + t.text;
+    curTheme = t;
+
+    /* 겨울 감성: 전구 띠, 따뜻한 불빛, 눈 쌓인 바닥, 포근한 한 줄 문구 */
+    var winter = !!t.lights;
+    document.body.classList.toggle("snowy", winter);
+    hdrEl.classList.toggle("lit", winter);
+    s.setProperty("--warm", winter ? "rgba(255,179,71,.17)" : "transparent");
+    cozyEl.textContent = t.cozy || "";
+    cozyEl.hidden = !t.cozy;
+
+    if (month !== themeMonth){
+      themeMonth = month;
+      lightsEl.textContent = "";
+      if (t.lights){
+        for (var j = 0; j < 22; j++){
+          var bulb = document.createElement("i");
+          bulb.style.setProperty("--b", t.lights[j % t.lights.length]);
+          bulb.style.animationDelay = (-(j % 5) * 0.5).toFixed(1) + "s";
+          lightsEl.appendChild(bulb);
+        }
+      }
+      fxEl.textContent = "";
+      for (var i = 0; i < 16; i++){
+        var sp = document.createElement("span");
+        sp.textContent = t.fx[i % t.fx.length];
+        sp.style.left = Math.round(Math.random() * 96) + "%";
+        sp.style.fontSize = (14 + Math.round(Math.random() * 14)) + "px";
+        sp.style.animationDuration = (9 + Math.random() * 10).toFixed(1) + "s";
+        sp.style.animationDelay = (-Math.random() * 18).toFixed(1) + "s";
+        sp.style.setProperty("--dx", (Math.random() * 120 - 60).toFixed(0) + "px");
+        fxEl.appendChild(sp);
+      }
+    }
+  }
+
+  function render(){
+    var now = new Date();
+    todayKey = keyFor(now);
+    var selKey = keyFor(sel);
+    var selCard = null, selDone = 0, selTotal = 0;
+    var start = weekStartOf(sel);
+    var isThisWeek = keyFor(weekStartOf(now)) === keyFor(start);
+    var end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+    var mid = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 3);
+    applyTheme(mid.getMonth() + 1);
+
+    rangeEl.textContent = start.getFullYear() + "년 " + (start.getMonth()+1) + "월 " + start.getDate() + "일 ~ " +
+      (end.getFullYear() !== start.getFullYear() ? end.getFullYear() + "년 " : "") +
+      (end.getMonth()+1) + "월 " + end.getDate() + "일" +
+      (isThisWeek ? "  (이번 주)" : "");
+
+    weekEl.textContent = "";
+    bigEl.textContent = "";
+    var total = 0, doneAll = 0;
+
+    for (var i = 0; i < 7; i++){
+      (function(d){
+        var key = keyFor(d);
+        var items = load(key);
+        total += items.length;
+        doneAll += items.filter(function(x){ return x.done; }).length;
+
+        var card = document.createElement("section");
+        card.className = "day" + (key === todayKey ? " today" : "") + (key === selKey ? " sel" : "");
+
+        var dh = document.createElement("div");
+        dh.className = "dh";
+        var dn = document.createElement("span");
+        dn.className = "dn" + (d.getDay() === 0 ? " sun" : d.getDay() === 6 ? " sat" : "");
+        dn.textContent = (d.getMonth()+1) + "/" + d.getDate() + " (" + DAYS[d.getDay()] + ")";
+        dh.appendChild(dn);
+        if (key === todayKey){
+          var b = document.createElement("span");
+          b.className = "badge"; b.textContent = "오늘";
+          dh.appendChild(b);
+        }
+        if (key === selKey && key !== todayKey){
+          var sb = document.createElement("span");
+          sb.className = "selb"; sb.textContent = "선택한 날";
+          dh.appendChild(sb);
+        }
+        var hol = HOLIDAYS[(d.getMonth()+1) + "-" + d.getDate()];
+        if (hol){
+          var h = document.createElement("span");
+          h.className = "hol"; h.textContent = hol;
+          dh.appendChild(h);
+        }
+        var cnt = document.createElement("span");
+        cnt.className = "cnt";
+        var dd = items.filter(function(x){ return x.done; }).length;
+        cnt.textContent = items.length ? dd + " / " + items.length : "";
+        if (key === selKey){ selDone = dd; selTotal = items.length; }
+        dh.appendChild(cnt);
+        card.appendChild(dh);
+
+        var ul = document.createElement("ul");
+        if (!items.length){
+          var e = document.createElement("li");
+          e.className = "empty"; e.style.display = "block";
+          e.textContent = (curTheme && curTheme.empty) || "할 일이 없습니다.";
+          e.style.minHeight = "0";
+          ul.appendChild(e);
+        }
+        /* 완료한 일은 목록 아래로 (저장된 순서는 그대로, 보여 주는 순서만 바꿈) */
+        items.filter(function(x){ return !x.done; }).concat(items.filter(function(x){ return x.done; })).forEach(function(it){
+          var li = document.createElement("li");
+          if (it.done) li.className = "done";
+
+          var lab = document.createElement("label");
+          var cb = document.createElement("input");
+          cb.type = "checkbox"; cb.checked = !!it.done;
+          cb.addEventListener("change", function(){ it.done = cb.checked; save(key, items); render(); });
+          var t = document.createElement("span");
+          t.className = "t"; t.textContent = it.text;
+          lab.appendChild(cb); lab.appendChild(t);
+
+          var del = document.createElement("button");
+          del.type = "button"; del.className = "del"; del.textContent = "삭제";
+          del.setAttribute("aria-label", "삭제: " + it.text);
+          del.addEventListener("click", function(){
+            items = items.filter(function(x){ return x.id !== it.id; });
+            save(key, items); render();
+          });
+
+          li.appendChild(lab); li.appendChild(del);
+          ul.appendChild(li);
+        });
+        card.appendChild(ul);
+
+        var f = document.createElement("form");
+        f.className = "af"; f.setAttribute("autocomplete", "off");
+        var inp = document.createElement("input");
+        inp.type = "text"; inp.maxLength = 200; inp.placeholder = "할 일 추가";
+        inp.setAttribute("aria-label", (d.getMonth()+1) + "월 " + d.getDate() + "일 할 일");
+        inp.setAttribute("data-key", key);
+        var add = document.createElement("button");
+        add.type = "submit"; add.className = "add"; add.textContent = "추가";
+        f.appendChild(inp); f.appendChild(add);
+        f.addEventListener("submit", function(ev){
+          ev.preventDefault();
+          var text = inp.value.trim();
+          if (!text) return;
+          items.push({ id: Date.now() + Math.floor(Math.random()*1000), text: text, done: false });
+          save(key, items);
+          focusKey = key;
+          render();
+        });
+        card.appendChild(f);
+
+        /* 선택한 날은 위쪽 큰 칸, 나머지 6일은 아래 작은 칸 */
+        if (key === selKey){ bigEl.appendChild(card); selCard = card; }
+        else weekEl.appendChild(card);
+      })(new Date(start.getFullYear(), start.getMonth(), start.getDate() + i));
+    }
+
+    var label = isThisWeek ? "이번 주" : "이 주";
+    sumEl.textContent = total ? label + " 완료 " + doneAll + " / 전체 " + total : "이 주에는 아직 할 일이 없습니다.";
+    progEl.style.width = (total ? Math.round(doneAll / total * 100) : 0) + "%";
+
+    /* 선택한 날의 완료율 막대 */
+    var pct = selTotal ? Math.round(selDone / selTotal * 100) : 0;
+    dpLabel.textContent = (sel.getMonth()+1) + "월 " + sel.getDate() + "일 (" + DAYS[sel.getDay()] + ") 완료율 " + pct + "%" +
+      (selTotal ? "  (" + selDone + " / " + selTotal + ")" : "  · 할 일 없음");
+    dpBar.style.width = pct + "%";
+    dpEl.setAttribute("aria-valuenow", pct);
+    renderQuote();
+
+    /* 보기 방식: 날짜별 카드 / 이번 주(월~일) */
+    var isWeek = mode === "week";
+    weekEl.hidden = isWeek;
+    bigEl.hidden = isWeek;
+    sumBoxEl.hidden = isWeek;
+    ovEl.hidden = !isWeek;
+    ovBarEl.hidden = !isWeek;
+    tabCards.className = isWeek ? "" : "on";
+    tabWeek.className = isWeek ? "on" : "";
+    if (isWeek) renderOverview();
+
+    if (focusKey){
+      var el = document.querySelector('input[type=text][data-key="' + focusKey + '"]');
+      if (el) el.focus();
+      focusKey = null;
+    }
+    try { history.replaceState(null, "", "?date=" + selKey + (mode === "week" ? "&view=week" : "")); } catch(e){}
+    if (scrollSel && selCard && mode === "cards"){ selCard.scrollIntoView({block:"nearest"}); scrollSel = false; }
+  }
+
+  document.getElementById("pd").addEventListener("click", function(){ sel = addDays(sel, -1); scrollSel = true; render(); });
+  document.getElementById("nd").addEventListener("click", function(){ sel = addDays(sel, 1); scrollSel = true; render(); });
+  document.getElementById("prev").addEventListener("click", function(){ sel = addDays(sel, -7); render(); });
+  document.getElementById("next").addEventListener("click", function(){ sel = addDays(sel, 7); render(); });
+  document.getElementById("now").addEventListener("click", function(){
+    var n = new Date(); sel = new Date(n.getFullYear(), n.getMonth(), n.getDate()); scrollSel = true; render();
+  });
+
+  /* ===== 이번 주 보기: 월~일 7일을 한 화면에 (읽기 전용 개요) ===== */
+  function renderOverview(){
+    var mon = addDays(sel, -((sel.getDay() + 6) % 7));     /* 선택한 날이 속한 주의 월요일 */
+    var sun = addDays(mon, 6);
+    var selK = keyFor(sel);
+    var tot = 0, dn = 0;
+    ovEl.textContent = "";
+
+    for (var i = 0; i < 7; i++){
+      (function(d){
+        var key = keyFor(d);
+        var items = load(key);
+        var dd = items.filter(function(x){ return x.done; }).length;
+        tot += items.length; dn += dd;
+
+        var box = document.createElement("section");
+        box.className = "od" + (key === todayKey ? " today" : "") + (key === selK ? " sel" : "");
+
+        /* 날짜를 누르면 그날 메모(카드) 화면으로 이동 */
+        var head = document.createElement("button");
+        head.type = "button"; head.className = "oh";
+        head.setAttribute("aria-label", (d.getMonth()+1) + "월 " + d.getDate() + "일 메모 열기");
+        var name = document.createElement("span");
+        name.className = d.getDay() === 0 ? "sun" : d.getDay() === 6 ? "sat" : "";
+        name.textContent = (d.getMonth()+1) + "/" + d.getDate() + " (" + DAYS[d.getDay()] + ")";
+        head.appendChild(name);
+        if (key === todayKey){
+          var b = document.createElement("span");
+          b.className = "badge"; b.textContent = "오늘";
+          head.appendChild(b);
+        }
+        var hol = HOLIDAYS[(d.getMonth()+1) + "-" + d.getDate()];
+        if (hol){
+          var h = document.createElement("span");
+          h.className = "hol"; h.textContent = hol;
+          head.appendChild(h);
+        }
+        var c = document.createElement("span");
+        c.className = "cnt";
+        c.textContent = items.length ? dd + " / " + items.length : "";
+        head.appendChild(c);
+        var go = document.createElement("span");
+        go.className = "go"; go.textContent = "열기 ›";
+        head.appendChild(go);
+        head.addEventListener("click", function(){
+          sel = d; mode = "cards"; scrollSel = true; render();
+        });
+        box.appendChild(head);
+
+        var shown = onlyUndone
+          ? items.filter(function(x){ return !x.done; })
+          : items.filter(function(x){ return !x.done; }).concat(items.filter(function(x){ return x.done; }));
+        if (!shown.length){
+          var e = document.createElement("div");
+          e.className = "oe";
+          e.textContent = items.length ? "모두 완료 🎉" : "할 일 없음";
+          box.appendChild(e);
+        }
+        shown.forEach(function(it){
+          var row = document.createElement("div");
+          row.className = "oi" + (it.done ? " done" : "");
+          var mk = document.createElement("span");
+          mk.className = "mk"; mk.textContent = it.done ? "✔" : "☐";
+          var t = document.createElement("span");
+          t.className = "t"; t.textContent = it.text;
+          row.appendChild(mk); row.appendChild(t);
+          box.appendChild(row);
+        });
+
+        ovEl.appendChild(box);
+      })(addDays(mon, i));
+    }
+
+    var now0 = new Date();
+    var thisWeek = keyFor(addDays(now0, -((now0.getDay() + 6) % 7))) === keyFor(mon);
+    var rng = (mon.getMonth()+1) + "월 " + mon.getDate() + "일 ~ " + (sun.getMonth()+1) + "월 " + sun.getDate() + "일";
+    rangeEl.textContent = rng + (thisWeek ? "  (이번 주)" : "");
+    ovTitle.textContent = (thisWeek ? "이번 주(월~일) " : "이 주(월~일) ") +
+      (tot ? "완료 " + dn + " / 전체 " + tot : "할 일 없음");
+    tglEl.textContent = (onlyUndone ? "☑" : "☐") + " 미완료만 보기";
+    tglEl.className = "tg" + (onlyUndone ? " on" : "");
+    tglEl.setAttribute("aria-pressed", onlyUndone ? "true" : "false");
+  }
+
+  /* ===== 못 한 일 내일로: 선택한 날(기본 오늘)의 미완료를 다음 날로 옮김 ===== */
+  function moveUndone(){
+    var fromD = sel, toD = addDays(sel, 1);
+    var from = keyFor(fromD), to = keyFor(toD);
+    var items = load(from);
+    var undone = items.filter(function(x){ return !x.done; });
+    var fl = (fromD.getMonth()+1) + "월 " + fromD.getDate() + "일";
+    var tl = (toD.getMonth()+1) + "월 " + toD.getDate() + "일";
+    if (!undone.length){ alert(fl + "에는 옮길 미완료 할 일이 없습니다."); return; }
+    if (!confirm(fl + "의 미완료 " + undone.length + "개를 " + tl + "로 옮깁니다.\n(완료한 일은 그대로 남습니다)\n\n계속할까요?")) return;
+
+    var dest = load(to);
+    var ids = Object.create(null);
+    dest.forEach(function(x){ if (x) ids[String(x.id)] = 1; });
+    undone.forEach(function(it){
+      if (!ids[String(it.id)]){ ids[String(it.id)] = 1; dest.push({ id: it.id, text: it.text, done: false }); }
+    });
+    save(to, dest);
+
+    /* 다음 날에 실제로 저장됐는지 확인한 뒤에만 원래 날짜에서 뺀다 (저장 실패 시 데이터 보호) */
+    var check = load(to), saved = Object.create(null);
+    check.forEach(function(x){ if (x) saved[String(x.id)] = 1; });
+    var ok = undone.every(function(it){ return saved[String(it.id)]; });
+    if (!ok){ alert("저장에 실패해서 옮기지 않았습니다. (브라우저 저장 공간을 확인해 주세요)"); return; }
+
+    save(from, items.filter(function(x){ return x.done; }));
+    render();
+    alert(undone.length + "개를 " + tl + "로 옮겼습니다.");
+  }
+  document.getElementById("mv").addEventListener("click", moveUndone);
+
+  tabCards.addEventListener("click", function(){ mode = "cards"; scrollSel = true; render(); });
+  tabWeek.addEventListener("click", function(){ mode = "week"; render(); });
+  tglEl.addEventListener("click", function(){ onlyUndone = !onlyUndone; render(); });
+
+  /* ===== 내보내기: memo: 로 시작하는 모든 데이터를 JSON 파일로 ===== */
+  function exportAll(){
+    var data = {}, days = 0, cnt = 0;
+    try {
+      for (var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if (k && k.indexOf("memo:") === 0){
+          var v = load(k);
+          if (v.length){ data[k] = v; days++; cnt += v.length; }
+        }
+      }
+    } catch(e){}
+    if (!days){ alert("내보낼 메모가 없습니다."); return; }
+    var payload = { app: "weekly-memo", version: 1, exportedAt: new Date().toISOString(), data: data };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "memo-backup-" + keyFor(new Date()).slice(5) + ".json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  }
+
+  /* ===== 가져오기: 같은 날짜는 합치고, 같은 id 는 중복으로 뺀다 ===== */
+  function importText(text){
+    var obj;
+    try { obj = JSON.parse(text); } catch(e){ alert("JSON 파일이 아니거나 내용이 깨졌습니다."); return; }
+    var src = obj && typeof obj === "object" && obj.data && typeof obj.data === "object" ? obj.data : obj;
+    if (!src || typeof src !== "object" || Array.isArray(src)){ alert("메모 백업 파일 형식이 아닙니다."); return; }
+
+    var plan = {}, added = 0, dup = 0, bad = 0, days = 0;
+    Object.keys(src).forEach(function(k){
+      if (!/^memo:\d{4}-\d{2}-\d{2}$/.test(k)) return;
+      if (!Array.isArray(src[k])){ bad++; return; }
+      var existing = load(k);
+      var ids = Object.create(null);
+      existing.forEach(function(x){ if (x) ids[String(x.id)] = 1; });
+      var adds = [];
+      src[k].forEach(function(it){
+        var ok = it && typeof it === "object" && typeof it.text === "string" && it.text.trim() &&
+                 (typeof it.id === "number" || typeof it.id === "string");
+        if (!ok){ bad++; return; }
+        var sid = String(it.id);
+        if (ids[sid]){ dup++; return; }
+        ids[sid] = 1;
+        adds.push({ id: it.id, text: it.text.slice(0, 200), done: !!it.done });
+      });
+      if (adds.length){ plan[k] = existing.concat(adds); added += adds.length; days++; }
+    });
+
+    var extra = (dup ? "\n· 이미 있어서 건너뛸 항목: " + dup + "개" : "") +
+                (bad ? "\n· 형식이 맞지 않아 건너뛸 항목: " + bad + "개" : "");
+    if (!added){ alert("새로 불러올 항목이 없습니다." + extra); return; }
+    if (!confirm("새 할 일 " + added + "개(" + days + "일치)를 불러옵니다." + extra + "\n\n계속할까요?")) return;
+
+    Object.keys(plan).forEach(function(k){ save(k, plan[k]); });
+    render();
+    alert(added + "개를 불러왔습니다.");
+  }
+
+  var fileEl = document.getElementById("file");
+  document.getElementById("exp").addEventListener("click", exportAll);
+  document.getElementById("imp").addEventListener("click", function(){ fileEl.click(); });
+  fileEl.addEventListener("change", function(){
+    var f = fileEl.files && fileEl.files[0];
+    if (!f) return;
+    if (f.size > 5 * 1024 * 1024){ alert("파일이 너무 큽니다. (5MB 이하만 가능)"); fileEl.value = ""; return; }
+    var r = new FileReader();
+    r.onload = function(){ fileEl.value = ""; importText(String(r.result)); };
+    r.onerror = function(){ fileEl.value = ""; alert("파일을 읽지 못했습니다."); };
+    r.readAsText(f);
+  });
+
+  function checkDay(){ if (keyFor(new Date()) !== todayKey) render(); }
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) checkDay(); });
+  setInterval(checkDay, 60000);
+  render();
+})();
+</script>
+</body>
+</html>
